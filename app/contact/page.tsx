@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { CONTACT } from "@/lib/site";
+import { CONTACT, PHONE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact: StickNstay",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const CHANNELS = [
   { label: "Instagram", value: "Message us", href: CONTACT.instagram, show: CONTACT.instagram },
-  { label: "WhatsApp", value: "Chat with us", href: `https://wa.me/${CONTACT.whatsapp}`, show: CONTACT.whatsapp },
+  { label: "WhatsApp or call", value: PHONE.display, href: `https://wa.me/${CONTACT.whatsapp}`, show: CONTACT.whatsapp },
   { label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, show: CONTACT.email },
 ].filter((c) => c.show);
 

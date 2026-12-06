@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminRedirect, firstIssue, orIlike, productSchema, safeAdminPath, searchTerm } from "./admin-schemas";
+import { adminRedirect, firstIssue, orIlike, productSchema, safeAdminPath, searchTerm, settingsSchema } from "./admin-schemas";
 
 describe("safeAdminPath", () => {
   it("keeps admin pages and filters", () => {
@@ -43,7 +43,7 @@ const valid = {
   name: "Snacks First",
   description: "Priorities, sorted. Stick it on the fridge.",
   category_slug: "doodles-fun",
-  image_url: "/stickers/06-gen-z-and-funny/snacks-first.webp",
+  image_url: "/products/shop/products/snacks-first.webp",
   sort: "7",
   active: "on",
 };
@@ -66,7 +66,7 @@ describe("productSchema", () => {
     ["short name", { name: "x" }],
     ["short description", { description: "too short" }],
     ["remote image", { image_url: "https://evil.example/a.webp" }],
-    ["path traversal image", { image_url: "/stickers/../secret.webp" }],
+    ["path traversal image", { image_url: "/products/../secret.webp" }],
     ["negative sort", { sort: "-1" }],
   ])("rejects %s with a readable message", (_label, patch) => {
     const result = productSchema.safeParse({ ...valid, ...patch });
@@ -94,4 +94,49 @@ describe("adminRedirect", () => {
       expect(adminRedirect(target, "x")).toBe("/admin?msg=x");
     },
   );
+});
+
+describe("settingsSchema", () => {
+  const ok = {
+    daily_limit: "210",
+    price_basic: "50",
+    price_custom: "60",
+    price_custom_5x8: "70",
+    price_custom_5x10: "85",
+    price_custom_10x10: "170",
+  };
+
+  it("reads a full form into numbers", () => {
+    expect(settingsSchema.parse(ok)).toEqual({
+      daily_limit: 210,
+      price_basic: 50,
+      price_custom: 60,
+      price_custom_5x8: 70,
+      price_custom_5x10: 85,
+      price_custom_10x10: 170,
+    });
+  });
+
+  it.each([
+    ["daily_limit", "0"],
+    ["daily_limit", "1001"],
+    ["daily_limit", "2.5"],
+    ["daily_limit", "abc"],
+    ["daily_limit", ""],
+    ["price_basic", "0"],
+    ["price_custom", "10000"],
+    ["price_custom_10x10", "-5"],
+  ])("rejects %s = %j", (key, value) => {
+    expect(settingsSchema.safeParse({ ...ok, [key]: value }).success).toBe(false);
+  });
+
+  it("accepts the largest allowed limit", () => {
+    expect(settingsSchema.safeParse({ ...ok, daily_limit: "1000" }).success).toBe(true);
+  });
+
+  it("needs every field", () => {
+    const rest: Partial<typeof ok> = { ...ok };
+    delete rest.price_basic;
+    expect(settingsSchema.safeParse(rest).success).toBe(false);
+  });
 });

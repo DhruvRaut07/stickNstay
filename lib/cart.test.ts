@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addItem, cartCount, checkoutSchema, parseCart, removeItem, setQty } from "./cart";
-import { DAILY_LIMIT } from "./rules";
+const DAILY_LIMIT = 8; // a small limit for the tests, passed in explicitly
 
 const person = { name: "Test Student", mobile: "9876543210" };
 
@@ -21,8 +21,8 @@ describe("addItem", () => {
       { slug: "a", qty: 3 },
       { slug: "b", qty: DAILY_LIMIT - 3 },
     ];
-    expect(addItem(full, "c")).toBe(full);
-    expect(addItem(full, "a")).toBe(full);
+    expect(addItem(full, "c", DAILY_LIMIT)).toBe(full);
+    expect(addItem(full, "a", DAILY_LIMIT)).toBe(full);
   });
 });
 
@@ -40,7 +40,7 @@ describe("setQty", () => {
       { slug: "a", qty: 2 },
       { slug: "b", qty: 1 },
     ];
-    const next = setQty(items, "a", 99);
+    const next = setQty(items, "a", 99, DAILY_LIMIT);
     expect(cartCount(next)).toBe(DAILY_LIMIT);
     expect(next.find((i) => i.slug === "a")?.qty).toBe(DAILY_LIMIT - 1);
   });
@@ -65,9 +65,9 @@ describe("parseCart", () => {
   });
 
   it("rejects tampered quantities and slugs", () => {
-    expect(parseCart('[{"slug":"a","qty":999}]')).toEqual([]);
+    expect(parseCart('[{"slug":"a","qty":1001}]')).toEqual([]);
     expect(parseCart('[{"slug":"../etc","qty":1}]')).toEqual([]);
-    expect(parseCart('[{"slug":"a","qty":3},{"slug":"b","qty":3}]')).toEqual([]);
+    expect(parseCart('[{"slug":"a","qty":600},{"slug":"b","qty":600}]')).toEqual([]);
   });
 
   it("round-trips a valid cart", () => {
@@ -89,13 +89,13 @@ describe("checkoutSchema", () => {
     expect(parsed.success).toBe(false);
   });
 
-  it("rejects more magnets than the daily limit", () => {
+  it("rejects more magnets than any single order may hold", () => {
     const parsed = checkoutSchema.safeParse({
       ...person,
       bsp: "26BSP0001",
       items: [
-        { slug: "a", qty: 3 },
-        { slug: "b", qty: 3 },
+        { slug: "a", qty: 600 },
+        { slug: "b", qty: 600 },
       ],
     });
     expect(parsed.success).toBe(false);
@@ -116,5 +116,22 @@ describe("checkoutSchema", () => {
   it("rejects a bad mobile number", () => {
     const parsed = checkoutSchema.safeParse({ ...person, mobile: "123", bsp: "26BSP0001", items });
     expect(parsed.success).toBe(false);
+  });
+});
+
+describe("the limit is a parameter, not a constant", () => {
+  it("lets a student with a larger limit keep adding", () => {
+    const items = [{ slug: "a", qty: 50 }];
+    expect(addItem(items, "a", 210)).toEqual([{ slug: "a", qty: 51 }]);
+    expect(addItem(items, "a", 50)).toBe(items);
+  });
+
+  it("clamps to whatever limit it is given", () => {
+    expect(setQty([{ slug: "a", qty: 1 }], "a", 500, 210)).toEqual([{ slug: "a", qty: 210 }]);
+  });
+
+  it("does not throw away a saved cart when the limit is later lowered", () => {
+    const raw = JSON.stringify([{ slug: "a", qty: 100 }]);
+    expect(parseCart(raw)).toEqual([{ slug: "a", qty: 100 }]);
   });
 });

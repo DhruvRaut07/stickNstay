@@ -1,7 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { loginCodeEmail, orderConfirmationEmail, welcomeEmail } from "./email-templates";
-import { getPrices } from "./settings";
+import { getDailyLimit, getPrices } from "./settings";
 
 /** Public address used for links and images inside emails: SITE_URL, else the Vercel production domain. */
 export function siteUrl(): string {
@@ -18,6 +18,8 @@ export type OrderMail = {
   mobile: string;
   email?: string;
   variant: "basic" | "custom";
+  /** Personalization size, e.g. "7 x 5 in". */
+  size?: string;
   qty: number;
   total: number;
   note?: string;
@@ -37,11 +39,11 @@ function adminText(o: OrderMail): string {
     `BSP:     ${o.bsp}`,
     `Mobile:  ${o.mobile}`,
     `Email:   ${o.email ?? "-"}`,
-    `Item:    ${o.qty} x ${o.variant} (5x7 in)`,
+    `Item:    ${o.qty} x ${o.variant === "custom" ? `Personalization (${o.size ?? "5 x 7 in"})` : "ready-made (5x7 in)"}`,
     ...itemLines(o),
     `Total:   Rs ${o.total} (cash on delivery)`,
     `Note:    ${o.note ?? "-"}`,
-    o.variant === "custom" ? "Image:   open the admin dashboard to download it" : "",
+    o.variant === "custom" ? "Photo:   open the admin dashboard to download it" : "",
   ].join("\n");
 }
 
@@ -83,7 +85,7 @@ export async function sendWelcomeMail(to: string, name: string): Promise<void> {
     return;
   }
   try {
-    const mail = welcomeEmail(name, await getPrices(), siteUrl());
+    const mail = welcomeEmail(name, await getPrices(), siteUrl(), await getDailyLimit());
     await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({
       from: `stickNstay <${user}>`,
       to,

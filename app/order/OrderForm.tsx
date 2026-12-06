@@ -2,12 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { StickerMaker } from "@/components/StickerMaker";
 import { logout } from "@/app/login/actions";
 import { OrderPlaced } from "@/components/OrderPlaced";
-import { DAILY_LIMIT, MAX_IMAGE_BYTES, type Prices, type Variant } from "@/lib/rules";
+import { LimitNotice } from "@/components/LimitNotice";
+import { useDailyLimit } from "@/components/DailyLimitProvider";
+import { QuantityInput } from "@/components/QuantityInput";
+import { MAX_IMAGE_BYTES, type Prices } from "@/lib/rules";
 import { DEMO_ORDERS } from "@/lib/site";
+import { DEFAULT_SIZE, dimensions, isSquare, SIZE_PRESETS, sizeLabel, type Orientation, type SizeKey, type Unit } from "@/lib/sizes";
 
-type FieldError = { message: string; field?: string };
+type FieldError = { message: string; field?: string; contact?: boolean };
 
 /** Looks like a real code (SNS-XXXXXXXX). Demo only: it is not saved anywhere. */
 function makeDemoCode(): string {
@@ -18,24 +23,29 @@ function makeDemoCode(): string {
 const input =
   "w-full rounded-2xl border border-line bg-surface px-4 py-3.5 text-base placeholder:text-muted transition focus:border-fg";
 
+/** Personalization only: your photo, at a size you choose. Ready-made designs are bought through the shop and cart. */
 export function OrderForm({
-  initialVariant,
   student,
   prices,
 }: {
-  initialVariant: Variant;
   student: { name: string; bsp: string };
   prices: Prices;
 }) {
   const router = useRouter();
-  const [variant, setVariant] = useState<Variant>(initialVariant);
+  const limit = useDailyLimit();
   const [qty, setQty] = useState(1);
-  const [fileName, setFileName] = useState("");
+  const [image, setImage] = useState<File | null>(null);
+  const [size, setSize] = useState<SizeKey>(DEFAULT_SIZE);
+  const [orientation, setOrientation] = useState<Orientation>("portrait");
+  const [unit, setUnit] = useState<Unit>("in");
   const [error, setError] = useState<FieldError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [demoCode, setDemoCode] = useState<string | null>(null);
 
-  const total = prices[variant] * qty;
+  const square = isSquare(size);
+  const { w, h } = dimensions(size, square ? "portrait" : orientation);
+  const unitPrice = prices.sizes[size];
+  const total = unitPrice * qty;
   const errorFor = (field: string) => (error?.field === field ? error.message : null);
 
   function showDemoSuccess() {
@@ -48,12 +58,18 @@ export function OrderForm({
     setError(null);
     const form = new FormData(event.currentTarget);
 
-    const image = form.get("image");
-    if (variant === "custom" && image instanceof File && image.size > MAX_IMAGE_BYTES) {
+    if (!image) {
+      setError({ message: "Please add your photo.", field: "image" });
+      return;
+    }
+    if (image.size > MAX_IMAGE_BYTES) {
       setError({ message: "Image is too large. Maximum size is 10 MB.", field: "image" });
       return;
     }
-    if (variant === "basic") form.delete("image");
+    form.set("variant", "custom");
+    form.set("size", size);
+    form.set("orientation", square ? "portrait" : orientation);
+    form.set("image", image);
 
     setIsSubmitting(true);
     try {
@@ -68,7 +84,7 @@ export function OrderForm({
       }
       const body = await res.json();
       if (!res.ok) {
-        setError({ message: body.error ?? "Something went wrong.", field: body.field });
+        setError({ message: body.error ?? "Something went wrong.", field: body.field, contact: Boolean(body.contact) });
         return;
       }
       router.push(`/thank-you/${body.code}`);
@@ -83,7 +99,7 @@ export function OrderForm({
     }
   }
 
-  if (demoCode) return <OrderPlaced code={demoCode} variant={variant} qty={qty} total={total} />;
+  if (demoCode) return <OrderPlaced code={demoCode} variant="custom" qty={qty} total={total} size={sizeLabel(w, h)} />;
 
   return (
     <>
@@ -99,30 +115,84 @@ export function OrderForm({
       </form>
 
     <form onSubmit={handleSubmit} className="mt-6 space-y-6" noValidate>
+      {/* 1. Size, with price. Advanced settings hold orientation and units. */}
       <fieldset>
-        <legend className="mb-3 text-sm font-medium">Magnet type</legend>
+        <legend className="mb-1 text-sm font-medium">Choose a size</legend>
+        <p className="mb-3 text-sm text-muted">The price depends on the size. Your photo fills the whole magnet.</p>
         <div className="grid grid-cols-2 gap-3">
-          {(["basic", "custom"] as const).map((v) => (
-            <label
-              key={v}
-              className={`press cursor-pointer rounded-2xl border-2 p-4 transition has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg ${
-                variant === v ? "border-fg bg-accent" : "border-line bg-surface"
-              }`}
-            >
-              <input
-                type="radio"
-                name="variant"
-                value={v}
-                checked={variant === v}
-                onChange={() => setVariant(v)}
-                className="sr-only"
-              />
-              <span className="block font-semibold capitalize">{v}</span>
-              <span className="text-sm text-muted">₹{prices[v]} each</span>
-            </label>
-          ))}
+          {SIZE_PRESETS.map((p) => {
+            const d = dimensions(p.key, p.short === p.long ? "portrait" : orientation);
+            const on = p.key === size;
+            return (
+              <label
+                key={p.key}
+                className={`press cursor-pointer rounded-2xl border-2 p-4 transition has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg ${
+                  on ? "border-fg bg-accent" : "border-line bg-surface"
+                }`}
+              >
+                <input type="radio" name="size-choice" value={p.key} checked={on} onChange={() => setSize(p.key)} className="sr-only" />
+                <span className="block font-semibold">{sizeLabel(d.w, d.h, unit)}</span>
+                <span className="text-sm text-muted">₹{prices.sizes[p.key]} each</span>
+              </label>
+            );
+          })}
         </div>
+        {errorFor("size") && (
+          <p role="alert" className="mt-2 text-sm font-medium text-link">
+            {errorFor("size")}
+          </p>
+        )}
+
+        <details open className="mt-4 rounded-2xl border border-line bg-surface p-4">
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold">Advanced settings</summary>
+          <div className="mt-3 space-y-4">
+            <div>
+              <p className="mb-2 text-sm font-medium">Orientation</p>
+              <div className="flex gap-2" role="group" aria-label="Orientation">
+                {(["portrait", "landscape"] as const).map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    disabled={square}
+                    aria-pressed={!square && orientation === o}
+                    onClick={() => setOrientation(o)}
+                    className={`min-h-11 flex-1 rounded-full border-2 px-4 font-semibold capitalize transition disabled:opacity-40 ${
+                      !square && orientation === o ? "border-fg bg-accent" : "border-line bg-surface"
+                    }`}
+                  >
+                    {o}
+                  </button>
+                ))}
+              </div>
+              {square && <p className="mt-1.5 text-sm text-muted">Square magnets have no orientation.</p>}
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-medium">Show sizes in</p>
+              <div className="flex gap-2" role="group" aria-label="Units">
+                {([["in", "Inches"], ["cm", "Centimetres"]] as const).map(([u, label]) => (
+                  <button
+                    key={u}
+                    type="button"
+                    aria-pressed={unit === u}
+                    onClick={() => setUnit(u)}
+                    className={`min-h-11 flex-1 rounded-full border-2 px-4 font-semibold transition ${
+                      unit === u ? "border-fg bg-accent" : "border-line bg-surface"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-sm text-muted">
+              You chose {sizeLabel(w, h, "in")} ({sizeLabel(w, h, "cm")}).
+            </p>
+          </div>
+        </details>
       </fieldset>
+
+      {/* 2. Photo, previewed at the chosen size */}
+      <StickerMaker error={errorFor("image")} onFile={setImage} widthIn={w} heightIn={h} />
 
       <Field label="Full name" error={errorFor("name")}>
         <input
@@ -149,34 +219,17 @@ export function OrderForm({
         <input name="email" type="email" autoComplete="email" className={input} />
       </Field>
 
-      <Field label={`Quantity (max ${DAILY_LIMIT} per day)`} error={errorFor("qty")}>
-        <select
-          name="qty"
-          value={qty}
-          onChange={(e) => setQty(Number(e.target.value))}
-          className={input}
-        >
-          {Array.from({ length: DAILY_LIMIT }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </Field>
-
-      {variant === "custom" && (
-        <Field label="Your image" error={errorFor("image")} hint="JPG, PNG or WEBP, up to 10 MB.">
-          <input
-            name="image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            required
-            onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
-            className={`${input} file:mr-3 file:rounded-full file:border-0 file:bg-accent file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-accent-fg`}
-          />
-          {fileName && <p className="mt-2 truncate text-sm text-muted">{fileName}</p>}
-        </Field>
-      )}
+      <div>
+        <label htmlFor="qty" className="mb-2 block text-sm font-medium">
+          Quantity (up to {limit} per day)
+        </label>
+        <QuantityInput id="qty" name="qty" label="quantity" value={qty} max={limit} onChange={setQty} />
+        {errorFor("qty") && (
+          <p role="alert" className="mt-1.5 text-sm font-medium text-link">
+            {errorFor("qty")}
+          </p>
+        )}
+      </div>
 
       <Field label="Note (optional)" error={errorFor("note")}>
         <textarea name="note" rows={2} maxLength={200} className={input} />
@@ -188,11 +241,14 @@ export function OrderForm({
             {error.message}
           </p>
         )}
+        {error?.contact && <LimitNotice limit={limit} bsp={student.bsp} className="mt-3" />}
       </div>
 
       <div className="flex items-center justify-between border-t border-line pt-6">
         <div>
-          <p className="text-sm text-muted">Total · cash on delivery</p>
+          <p className="text-sm text-muted">
+            {sizeLabel(w, h)} · ₹{unitPrice} × {qty} · cash on delivery
+          </p>
           <p className="text-3xl font-bold tracking-tight">₹{total}</p>
         </div>
         <button

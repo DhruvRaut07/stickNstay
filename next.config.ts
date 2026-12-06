@@ -6,10 +6,12 @@ const isDev = process.env.NODE_ENV !== "production";
 // nonces; everything else is locked to our own origin (+ Supabase for signed image URLs).
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co",
-  "connect-src 'self'",
+  // Background-removal model files (cached by the browser after the first download).
+  "connect-src 'self' blob: data: https://staticimgly.com",
   "font-src 'self' data:",
   "object-src 'none'",
   "base-uri 'self'",

@@ -1,25 +1,51 @@
 import { z } from "zod";
+import { DEFAULT_SIZE, fallbackSizePrice, SIZE_KEYS, SIZE_PRESETS, type Orientation, type SizeKey } from "./sizes";
 
-export type Prices = { basic: number; custom: number };
+/**
+ * basic: ready-made magnet. custom: the Personalization price at the default 5x7 size (kept under its old name
+ * so existing settings keep working). sizes: Personalization price for every size, 5x7 included.
+ */
+export type Prices = { basic: number; custom: number; sizes: Record<SizeKey, number> };
+
+const sizesFor = (custom: number): Record<SizeKey, number> =>
+  Object.fromEntries(SIZE_PRESETS.map((s) => [s.key, fallbackSizePrice(custom, s.key)])) as Record<SizeKey, number>;
 
 // Fallback only. The database `settings` table is the source of truth (see lib/settings.ts).
-export const DEFAULT_PRICES: Prices = { basic: 30, custom: 40 };
+export const DEFAULT_PRICES: Prices = { basic: 30, custom: 40, sizes: sizesFor(40) };
 
 const MAX_PRICE = 9999;
 const validPrice = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= MAX_PRICE;
 
-/** Prices from `settings` rows. A missing or invalid row keeps its default instead of showing a wrong price. */
+/**
+ * Prices from `settings` rows. A missing or invalid row keeps its default instead of showing a wrong price.
+ * Settings keys: price_basic, price_custom (the 5x7 Personalization price), price_custom_5x8, price_custom_5x10,
+ * price_custom_10x10. A size with no row of its own is priced by area from the 5x7 price.
+ */
 export function parsePrices(rows: readonly { key: string; value: unknown }[] | null | undefined): Prices {
   const find = (key: string) => rows?.find((r) => r.key === key)?.value;
   const basic = find("price_basic");
   const custom = find("price_custom");
-  return {
-    basic: validPrice(basic) ? basic : DEFAULT_PRICES.basic,
-    custom: validPrice(custom) ? custom : DEFAULT_PRICES.custom,
-  };
+  const customPrice = validPrice(custom) ? custom : DEFAULT_PRICES.custom;
+  const sizes = Object.fromEntries(
+    SIZE_PRESETS.map((s) => {
+      if (s.key === DEFAULT_SIZE) return [s.key, customPrice];
+      const own = find(`price_custom_${s.key}`);
+      return [s.key, validPrice(own) ? own : fallbackSizePrice(customPrice, s.key)];
+    }),
+  ) as Record<SizeKey, number>;
+  return { basic: validPrice(basic) ? basic : DEFAULT_PRICES.basic, custom: customPrice, sizes };
 }
-export const DAILY_LIMIT = 5;
+/** Per-student daily limit when the database has none. The live value is the `daily_limit` setting (editable in Admin > Settings). */
+export const DEFAULT_DAILY_LIMIT = 210;
+/** Hard ceiling for the setting and for any single order or cart line. The database constraints match it (supabase/limits.sql). */
+export const MAX_DAILY_LIMIT = 1000;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/** The daily limit from settings rows. A missing or out-of-range value keeps the default instead of blocking orders. */
+export function parseDailyLimit(rows: readonly { key: string; value: unknown }[] | null | undefined): number {
+  const v = rows?.find((r) => r.key === "daily_limit")?.value;
+  return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_DAILY_LIMIT ? (v as number) : DEFAULT_DAILY_LIMIT;
+}
+
 export const VARIANTS = ["basic", "custom"] as const;
 export type Variant = (typeof VARIANTS)[number];
 
@@ -48,7 +74,11 @@ export const orderSchema = z.object({
     .optional()
     .transform((v) => v || undefined),
   variant: z.enum(VARIANTS),
-  qty: z.coerce.number().int().min(1).max(DAILY_LIMIT),
+  // Personalization only. Ready-made orders ignore these.
+  size: z.enum(SIZE_KEYS).default(DEFAULT_SIZE),
+  orientation: z.enum(["portrait", "landscape"] satisfies Orientation[]).default("portrait"),
+  // The real per-day limit is enforced by the database against the live setting; this is only the sanity ceiling.
+  qty: z.coerce.number().int().min(1).max(MAX_DAILY_LIMIT),
   note: z
     .string()
     .trim()

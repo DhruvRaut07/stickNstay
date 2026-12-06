@@ -4,7 +4,8 @@ import { logout } from "@/app/login/actions";
 import { AccountNav } from "@/components/AccountNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { DAILY_LIMIT } from "@/lib/rules";
+import { LimitNotice } from "@/components/LimitNotice";
+import { getDailyLimit } from "@/lib/settings";
 import { requireStudent } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 
@@ -16,6 +17,7 @@ const istDay = (iso: string | Date) =>
 
 export default async function AccountPage() {
   const student = await requireStudent("/account");
+  const limit = await getDailyLimit();
   const db = supabaseAdmin();
   const since = isoHoursAgo(48);
 
@@ -31,7 +33,7 @@ export default async function AccountPage() {
   const used = (recent ?? [])
     .filter((o) => o.status !== "cancelled" && istDay(o.created_at) === today)
     .reduce((sum, o) => sum + o.qty, 0);
-  const left = Math.max(DAILY_LIMIT - used, 0);
+  const left = Math.max(limit - used, 0);
 
   const details = [
     ["Name", student.name],
@@ -75,18 +77,19 @@ export default async function AccountPage() {
             Today&apos;s limit
           </h2>
           <p className="mt-1 text-muted">
-            {used} of {DAILY_LIMIT} magnets ordered today. {left > 0 ? `${left} left.` : "Come back tomorrow!"}
+            {used} of {limit} magnets ordered today. {left > 0 ? `${left} left.` : "Come back tomorrow!"}
           </p>
           <div
             role="progressbar"
             aria-label="Magnets ordered today"
             aria-valuemin={0}
-            aria-valuemax={DAILY_LIMIT}
+            aria-valuemax={limit}
             aria-valuenow={used}
             className="mt-4 h-3 overflow-hidden rounded-full bg-paper"
           >
-            <div className="h-full rounded-full bg-fg" style={{ width: `${(used / DAILY_LIMIT) * 100}%` }} />
+            <div className="h-full rounded-full bg-fg" style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} />
           </div>
+          {left === 0 && <LimitNotice limit={limit} bsp={student.bsp} className="mt-5" />}
         </section>
 
         <div className="mt-8 flex flex-wrap gap-3">

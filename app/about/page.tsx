@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { AboutHeroArt } from "@/components/AboutHeroArt";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Sticker } from "@/components/Sticker";
+import { ProductImage } from "@/components/ProductImage";
+import { imagesIn } from "@/lib/images";
 import { TEAM } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -103,25 +104,26 @@ function Pin({ className }: { className: string }) {
 
 const sectionTitle = "font-bold leading-none text-[clamp(2.25rem,5vw,3.75rem)]";
 const bigButton =
-  "inline-flex h-[68px] items-center justify-center whitespace-nowrap rounded-full px-8 text-xl font-bold transition motion-reduce:transition-none sm:px-11 sm:text-[22px]";
+  "inline-flex h-14 items-center justify-center whitespace-nowrap rounded-full px-8 text-lg font-semibold transition motion-reduce:transition-none sm:px-10";
 
 export default function AboutPage() {
+  const cta = imagesIn("about/cta");
   return (
     <>
       <SiteHeader />
       <main className="overflow-hidden">
         {/* Hero */}
-        <section className="dotted-board relative flex min-h-[660px] flex-wrap items-center gap-y-4 overflow-hidden px-5 py-14 sm:px-16 sm:py-0">
-          <div aria-hidden="true" className="absolute -right-40 -top-44 size-[640px] rounded-full bg-bg opacity-40" />
+        <section className="relative flex min-h-[600px] flex-wrap items-center gap-y-4 overflow-hidden border-b border-line px-5 py-14 sm:px-16 sm:py-0">
+          <div aria-hidden="true" className="aurora"><i /><i /><i /></div>
           <div className="relative z-[2] max-w-full flex-[0_0_560px]">
-            <span className="inline-block rounded-full bg-bg px-6 py-2.5 text-lg font-semibold">Our story</span>
-            <h1 className="mb-5 mt-6 text-[clamp(2.75rem,9vw,5.5rem)] font-bold leading-[0.98] tracking-tight">
+            <span className="eyebrow">Our story</span>
+            <h1 className="mb-5 mt-6 text-[clamp(2.75rem,9vw,5.5rem)] font-bold leading-[1] tracking-[-0.04em]">
               Hi, we&apos;re{" "}
               <span className="inline-block -rotate-2 rounded-3xl bg-fg px-4 text-surface sm:px-[18px]">
                 stickNstay.
               </span>
             </h1>
-            <p className="max-w-[500px] text-xl leading-[1.4] sm:text-[28px]">
+            <p className="max-w-[500px] text-xl leading-[1.4] text-muted sm:text-[26px]">
               A small brand with one big idea: your space should feel like you.
             </p>
           </div>
@@ -160,21 +162,20 @@ export default function AboutPage() {
         </section>
 
         {/* If a magnet sticks */}
-        <section className="bg-fg px-5 pb-20 pt-[72px] sm:px-16 sm:pb-[100px] sm:pt-[90px]">
+        <section className="border-b border-line bg-paper px-5 pb-20 pt-[72px] sm:px-16 sm:pb-[100px] sm:pt-[90px]">
           <div className="mx-auto max-w-[1152px]">
-            <h2 className="mb-3.5 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.05] text-bg">
+            <h2 className="mb-3.5 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.05] tracking-[-0.03em]">
               If a magnet sticks, it&apos;s yours.
             </h2>
-            <p className="mb-12 text-xl text-accent sm:text-[22px]">A little piece of your personality, anywhere.</p>
+            <p className="mb-12 text-xl text-muted sm:text-[22px]">A little piece of your personality, anywhere.</p>
             <ul className="grid grid-cols-2 gap-5 lg:grid-cols-4 lg:gap-7">
               {PLACES.map((place) => (
                 <li
                   key={place.label}
-                  style={{ rotate: place.tilt }}
-                  className={`flex flex-col gap-4 rounded-[28px] border-[3px] border-fg p-5 shadow-[0_6px_0_rgba(27,27,47,0.14)] sm:gap-[18px] sm:px-6 sm:pb-[26px] sm:pt-7 ${place.card}`}
+                  className={`card flex flex-col gap-4 p-5 transition-transform hover:-translate-y-1 sm:gap-[18px] sm:px-6 sm:pb-[26px] sm:pt-7 ${place.card}`}
                 >
                   {place.icon}
-                  <p className="text-xl font-bold leading-[1.1] sm:text-[26px]">{place.label}</p>
+                  <p className="text-xl font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[24px]">{place.label}</p>
                 </li>
               ))}
             </ul>
@@ -189,13 +190,12 @@ export default function AboutPage() {
               {VALUES.map((value) => (
                 <article
                   key={value.title}
-                  style={{ rotate: value.tilt }}
-                  className="relative rounded-[32px] bg-surface px-[34px] pb-[38px] pt-[54px] shadow-[0_8px_0_rgba(27,27,47,0.1)]"
+                  className="card relative px-[30px] pb-[34px] pt-[50px]"
                 >
                   <Pin className="-top-[18px] left-1/2 size-[38px] -translate-x-1/2 shadow-[0_4px_8px_rgba(0,0,0,0.25)]" />
-                  <div aria-hidden="true" className={`mb-[22px] h-2 w-14 rounded-full ${value.bar}`} />
-                  <h3 className="mb-3 text-[32px] leading-[1.1]">{value.title}</h3>
-                  <p className="text-[19px] leading-[1.55] text-muted">{value.text}</p>
+                  <div aria-hidden="true" className={`mb-[22px] h-1.5 w-12 rounded-full ${value.bar}`} />
+                  <h3 className="mb-3 text-[28px] leading-[1.1]">{value.title}</h3>
+                  <p className="text-[17px] leading-[1.55] text-muted">{value.text}</p>
                 </article>
               ))}
             </div>
@@ -210,7 +210,7 @@ export default function AboutPage() {
                 {TEAM.map((m) => (
                   <li
                     key={m.name}
-                    className="rounded-[28px] border border-line bg-surface p-6 text-center shadow-[var(--shadow-card)]"
+                    className="card p-6 text-center"
                   >
                     <p className="text-xl font-bold">{m.name}</p>
                     <p className="text-muted">{m.role}</p>
@@ -222,25 +222,25 @@ export default function AboutPage() {
         )}
 
         {/* Call to action */}
-        <section className="relative overflow-hidden bg-accent px-5 py-20 text-center sm:px-16 sm:py-24">
-          <Sticker name="08-doodle-icons/heart" tilt={-12} className="absolute left-4 top-6 w-16 sm:left-16 sm:top-10 sm:w-24" />
-          <Sticker name="08-doodle-icons/sparkle" tilt={10} className="absolute bottom-6 right-4 w-16 sm:bottom-10 sm:right-16 sm:w-24" />
-          <h2 className="mb-9 text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.05]">
+        <section className="relative overflow-hidden bg-[linear-gradient(160deg,#4b2fd6,#14102e_80%)] px-5 py-20 text-center text-white sm:px-16 sm:py-24">
+          <ProductImage optional src={cta[0]?.src} alt="" hint="about/cta" rotate={-12} className="absolute left-4 top-6 w-16 sm:left-16 sm:top-10 sm:w-24" />
+          <ProductImage optional src={cta[1]?.src} alt="" hint="about/cta" rotate={10} className="absolute bottom-6 right-4 w-16 sm:bottom-10 sm:right-16 sm:w-24" />
+          <h2 className="mb-9 text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.05] tracking-[-0.03em]">
             Ready to give your <br className="hidden sm:block" />
             corner a glow-up?
           </h2>
           <div className="flex flex-wrap justify-center gap-5">
             <Link
               href="/shop"
-              className={`${bigButton} bg-fg text-bg shadow-[0_6px_0_rgba(0,0,0,0.25)] hover:bg-magnet`}
+              className={`${bigButton} bg-accent text-fg hover:bg-accent-deep`}
             >
               Shop now
             </Link>
             <Link
               href="/order?variant=custom"
-              className={`${bigButton} border-[3px] border-fg hover:bg-fg hover:text-accent`}
+              className={`${bigButton} border border-white/40 text-white hover:bg-white/10`}
             >
-              Make a custom one
+              Personalize yours
             </Link>
           </div>
         </section>

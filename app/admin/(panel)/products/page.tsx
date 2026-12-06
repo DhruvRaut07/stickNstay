@@ -1,3 +1,4 @@
+import { productFileExists } from "@/lib/images";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { card, ErrorNote, FlashMessage, PageHeader, Pill } from "@/components/admin/ui";
@@ -65,11 +66,11 @@ function ProductFields({ product, categories }: { product?: Product; categories:
         </select>
       </label>
       <label className="text-sm font-medium">
-        Image path (file must exist in public/stickers)
+        Image path (file must exist in public/products)
         <input
           name="image_url"
           defaultValue={product?.image_url ?? ""}
-          placeholder="/stickers/06-gen-z-and-funny/snacks-first.webp"
+          placeholder="/products/shop/products/your-design.webp"
           className={`${field} mt-1 w-full`}
         />
       </label>
@@ -161,7 +162,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           <li key={p.slug} className={card}>
             <details>
               <summary className="flex cursor-pointer list-none items-center gap-4 p-4 [&::-webkit-details-marker]:hidden">
-                {p.image_url ? (
+                {productFileExists(p.image_url) && p.image_url ? (
                   <Image src={p.image_url} alt="" width={56} height={56} sizes="56px" className="size-14 shrink-0 object-contain" />
                 ) : (
                   <span className="size-14 shrink-0 rounded-2xl border border-dashed border-line" aria-hidden="true" />

@@ -6,16 +6,16 @@ import { CartLink } from "./CartLink";
 import { Logo } from "./Logo";
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-full px-4 font-semibold hover:bg-accent";
+  "inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-medium text-muted transition-colors hover:bg-paper hover:text-fg";
 
 export async function SiteHeader() {
   const student = await getStudent();
 
   return (
-    <header className="glass sticky top-0 z-50">
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5" style={{ viewTransitionName: "site-header" }}>
       <nav
         aria-label="Main"
-        className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5"
+        className="nav-pill mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 rounded-full pl-5 pr-2 sm:gap-4"
       >
         <Link href="/" aria-label="stickNstay home" className="shrink-0 py-2">
           <Logo />
@@ -61,7 +61,7 @@ export async function SiteHeader() {
                 <path d="M4 7h16M4 12h16M4 17h16" />
               </svg>
             </summary>
-            <ul className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-[28px] border border-line bg-surface p-2 shadow-[var(--shadow-card)]">
+            <ul className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] card p-2">
               {NAV_LINKS.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={`${linkClass} w-full`}>

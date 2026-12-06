@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { logout } from "@/app/login/actions";
-import { DAILY_LIMIT } from "@/lib/rules";
+import { LimitNotice } from "@/components/LimitNotice";
 import { useCart } from "@/lib/use-cart";
 
-type FieldError = { message: string; field?: string };
+type FieldError = { message: string; field?: string; contact?: boolean };
 
 const input =
   "w-full rounded-2xl border border-line bg-surface px-4 py-3.5 text-base placeholder:text-muted transition focus:border-fg";
@@ -22,7 +22,7 @@ export function CheckoutForm({
   price: number;
 }) {
   const router = useRouter();
-  const { ready, items, count, clear } = useCart();
+  const { ready, items, count, clear, limit } = useCart();
   const [error, setError] = useState<FieldError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPlaced, setIsPlaced] = useState(false);
@@ -56,7 +56,7 @@ export function CheckoutForm({
       }
       const body = await res.json();
       if (!res.ok) {
-        setError({ message: body.error ?? "Something went wrong.", field: body.field });
+        setError({ message: body.error ?? "Something went wrong.", field: body.field, contact: Boolean(body.contact) });
         return;
       }
       setIsPlaced(true);
@@ -121,7 +121,7 @@ export function CheckoutForm({
           ))}
         </ul>
         <p className="mt-2 text-sm text-muted">
-          {count} of {DAILY_LIMIT} magnets today ·{" "}
+          {count} of {limit} magnets today ·{" "}
           <Link href="/cart" className="font-semibold text-link hover:underline">
             Edit cart
           </Link>
@@ -156,6 +156,7 @@ export function CheckoutForm({
               {error.message}
             </p>
           )}
+          {error?.contact && <LimitNotice limit={limit} bsp={student.bsp} className="mt-3" />}
         </div>
 
         <div className="flex items-center justify-between border-t border-line pt-6">

@@ -48,3 +48,6 @@ supabase/students_seed.sql
 data/
 assets/video/
 .ruff_cache/
+
+# keep the template, ignore real env files
+!.env.example

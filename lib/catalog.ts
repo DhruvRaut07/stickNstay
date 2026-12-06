@@ -1,5 +1,6 @@
 import "server-only";
 import { SLUG_PATTERN } from "./cart";
+import { productFileExists } from "./images";
 import { supabaseAdmin } from "./supabase";
 
 export type Category = { slug: string; name: string };
@@ -40,7 +41,8 @@ const toProduct = (row: ProductRow): Product => ({
   artBg: row.art_bg,
   artText: row.art_text,
   artTilt: row.art_tilt,
-  imageUrl: row.image_url,
+  // Only use an image whose file exists in public/products; old or missing paths fall back to the coloured tile.
+  imageUrl: productFileExists(row.image_url) ? row.image_url : null,
 });
 
 export async function getCategories(): Promise<Category[]> {

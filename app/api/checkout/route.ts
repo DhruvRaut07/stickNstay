@@ -4,7 +4,8 @@ import { getProductsBySlugs } from "@/lib/catalog";
 import { sendOrderMails } from "@/lib/mail";
 import { getCollegeEmail } from "@/lib/students";
 import { rateLimit } from "@/lib/rate-limit";
-import { DAILY_LIMIT } from "@/lib/rules";
+import { getDailyLimit } from "@/lib/settings";
+import { PHONE } from "@/lib/site";
 import { getStudent } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
 
@@ -12,8 +13,8 @@ const TEN_MINUTES = 10 * 60_000;
 const ONE_HOUR = 60 * 60_000;
 const MAX_BODY_BYTES = 10_000;
 
-const fail = (status: number, error: string, field?: string) =>
-  NextResponse.json({ error, field }, { status });
+const fail = (status: number, error: string, field?: string, contact = false) =>
+  NextResponse.json({ error, field, contact }, { status });
 
 export async function POST(req: NextRequest) {
   // CSRF: only accept same-origin posts.
@@ -72,15 +73,23 @@ export async function POST(req: NextRequest) {
         return fail(409, "A design in your cart is no longer available. Please review your cart.", "items");
       case "LIMIT_REACHED": {
         const left = result.o_remaining ?? 0;
+        const limit = await getDailyLimit().catch(() => null);
+        const cap = limit ? `Daily limit is ${limit} magnets per student.` : "You've hit the daily limit.";
         return fail(
           429,
           left > 0
-            ? `Daily limit is ${DAILY_LIMIT} magnets per student. You can order ${left} more today.`
-            : `You've reached today's limit of ${DAILY_LIMIT} magnets. Come back tomorrow!`,
+            ? `${cap} You can order ${left} more today. For more, call or WhatsApp ${PHONE.display}.`
+            : `You've reached today's limit${limit ? ` of ${limit} magnets` : ""}. To order more, call or WhatsApp us on ${PHONE.display}.`,
           "items",
+          true,
         );
       }
       default:
+        // A big cart can trip an old database size limit (supabase/limits.sql lifts it). Send them to us instead of a vague error.
+        if (error?.code === "23514") {
+          console.error("place_cart_order hit a check constraint. Run supabase/limits.sql.", error);
+          return fail(503, `That's a big order, so we'll arrange it personally. Please call or WhatsApp us on ${PHONE.display}.`, "items", true);
+        }
         console.error("place_cart_order failed", error ?? result);
         return fail(500, "Something went wrong. Please try again.");
     }

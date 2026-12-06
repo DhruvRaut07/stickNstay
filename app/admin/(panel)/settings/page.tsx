@@ -1,51 +1,106 @@
 import type { Metadata } from "next";
-import { card, ErrorNote, PageHeader } from "@/components/admin/ui";
-import { DAILY_LIMIT } from "@/lib/rules";
+import { card, ErrorNote, FlashMessage, PageHeader } from "@/components/admin/ui";
+import { DEFAULT_DAILY_LIMIT, MAX_DAILY_LIMIT, parsePrices } from "@/lib/rules";
+import { SIZE_PRESETS } from "@/lib/sizes";
+import { PHONE } from "@/lib/site";
 import { requireAdmin, supabaseAdmin } from "@/lib/supabase";
+import { saveSettings } from "./actions";
 
 export const metadata: Metadata = { title: "Settings: StickNstay admin", robots: { index: false } };
 
-// Prices are read from the database everywhere on the site (lib/settings.ts), so they need no check here.
-// The daily limit is still fixed in lib/rules.ts and in the order_items constraint (qty 1 to 5).
-const ROWS = [
-  ["price_basic", "Basic price (₹)", "Shown on the site and charged automatically."],
-  ["price_custom", "Custom price (₹)", "Shown on the site and charged automatically."],
-  ["daily_limit", "Daily limit (magnets per student)", `The site enforces ${DAILY_LIMIT}. Change lib/rules.ts and the database together.`],
-] as const;
+type Field = { key: string; label: string; hint: string; fallback?: number; max: number };
 
-export default async function AdminSettingsPage() {
+const LIMIT: Field = {
+  key: "daily_limit",
+  label: "Daily limit (magnets per student)",
+  hint: "How many magnets one BSP number can order in a day (IST). Students past it are shown the WhatsApp number below.",
+  fallback: DEFAULT_DAILY_LIMIT,
+  max: MAX_DAILY_LIMIT,
+};
+
+const PRICES: readonly Field[] = [
+  { key: "price_basic", label: "Basic, ready-made (₹)", hint: "Each 5 × 7 in ready-made magnet.", max: 9999 },
+  { key: "price_custom", label: "Personalization 5 × 7 in (₹)", hint: "The base size. Also 7 × 5.", max: 9999 },
+  { key: "price_custom_5x8", label: "Personalization 5 × 8 in (₹)", hint: "Also 8 × 5. Until you save, it is priced by area from 5 × 7.", max: 9999 },
+  { key: "price_custom_5x10", label: "Personalization 5 × 10 in (₹)", hint: "Also 10 × 5. Until you save, it is priced by area from 5 × 7.", max: 9999 },
+  { key: "price_custom_10x10", label: "Personalization 10 × 10 in (₹)", hint: "Square. Until you save, it is priced by area from 5 × 7.", max: 9999 },
+];
+
+const input = "mt-2 min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-lg font-semibold focus:border-fg";
+
+export default async function AdminSettingsPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   await requireAdmin();
+  const { msg } = await searchParams;
   const { data, error } = await supabaseAdmin().from("settings").select("key, value").returns<{ key: string; value: number }[]>();
   if (error) console.error("Admin settings load failed", error);
   const live = new Map((data ?? []).map((r) => [r.key, r.value]));
-  const limitMismatch = live.has("daily_limit") && live.get("daily_limit") !== DAILY_LIMIT;
+  // A size with no row of its own is priced by area from 5 x 7; show that number so the form can be saved as is.
+  const scaled = parsePrices(data ?? []).sizes;
+  const valueOf = (f: Field): number | undefined => {
+    const own = live.get(f.key);
+    if (own !== undefined) return own;
+    const size = SIZE_PRESETS.find((p) => `price_custom_${p.key}` === f.key);
+    return size ? scaled[size.key] : f.fallback;
+  };
+
+  const renderField = (f: Field) => {
+    const value = valueOf(f);
+    return (
+      <label key={f.key} className={`${card} block p-5`}>
+        <span className="text-sm font-medium text-muted">{f.label}</span>
+        <input
+          name={f.key}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={f.max}
+          step={1}
+          required
+          defaultValue={value}
+          className={input}
+        />
+        <span className="mt-2 block text-xs text-muted">{f.hint}</span>
+      </label>
+    );
+  };
 
   return (
     <>
-      <PageHeader title="Settings" description="Live values from the database." />
+      <PageHeader title="Settings" description="Change these any time. The site updates on the next page load." />
 
-      {error && <ErrorNote>Couldn&apos;t load settings. Check the Vercel logs.</ErrorNote>}
-      {limitMismatch && (
-        <ErrorNote>
-          Mismatch: the database daily limit is {live.get("daily_limit")} but the site and order forms use {DAILY_LIMIT}.
-          Update <code>lib/rules.ts</code> (and the <code>order_items</code> qty constraint) or set the database back to{" "}
-          {DAILY_LIMIT}.
-        </ErrorNote>
-      )}
+      <FlashMessage message={msg} />
+      {error && <ErrorNote>Couldn&apos;t load the current settings. Check the Vercel logs.</ErrorNote>}
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        {ROWS.map(([key, label, note]) => (
-          <div key={key} className={`${card} p-5`}>
-            <dt className="text-sm font-medium text-muted">{label}</dt>
-            <dd className="mt-2 text-3xl font-bold">{live.get(key) ?? "?"}</dd>
-            <dd className="mt-1 text-xs text-muted">{note}</dd>
-          </div>
-        ))}
-      </dl>
+      <form action={saveSettings} className="space-y-8">
+        <section aria-labelledby="limit-heading">
+          <h2 id="limit-heading" className="mb-3 text-lg font-bold">
+            Daily limit
+          </h2>
+          <div className="max-w-md">{renderField(LIMIT)}</div>
+        </section>
 
-      <p className="max-w-xl text-muted">
-        Change a price in the Supabase <code>settings</code> table and the whole site updates on the next page load.
-      </p>
+        <section aria-labelledby="prices-heading">
+          <h2 id="prices-heading" className="mb-3 text-lg font-bold">
+            Prices
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{PRICES.map(renderField)}</div>
+        </section>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <button className="btn press px-8">Save settings</button>
+          <p className="text-sm text-muted">Saves everything above together.</p>
+        </div>
+      </form>
+
+      <section aria-labelledby="contact-heading" className={`${card} max-w-xl p-5`}>
+        <h2 id="contact-heading" className="text-lg font-bold">
+          Contact shown at the limit
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Students who reach the daily limit are told to call or WhatsApp <strong className="text-fg">{PHONE.display}</strong>. To
+          change the number, edit <code>CONTACT.whatsapp</code> in <code>lib/site.ts</code>.
+        </p>
+      </section>
     </>
   );
 }

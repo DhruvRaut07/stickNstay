@@ -1,408 +1,246 @@
+import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Reveal } from "@/components/Reveal";
+import { Batch } from "@/components/apple/Batch";
+import { MagnetFace } from "@/components/apple/MagnetFace";
+import { StickerFan } from "@/components/pop/StickerFan";
+import { StickerWall } from "@/components/pop/StickerWall";
+import { FAN } from "@/components/pop/stickers";
+import { SCENES } from "@/components/apple/Scenes";
+import { SizeStory } from "@/components/apple/SizeStory";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Sticker } from "@/components/Sticker";
-import { DAILY_LIMIT } from "@/lib/rules";
-import { getPrices } from "@/lib/settings";
+import { imagesIn } from "@/lib/images";
+import { getDailyLimit, getPrices } from "@/lib/settings";
+import { PHONE, whatsappUrl } from "@/lib/site";
+
+const wrap = "mx-auto max-w-[1100px] px-4 sm:px-6";
+const bigH = "font-bold tracking-[-0.03em] text-balance";
+const tile = "relative overflow-hidden rounded-[28px] p-7 sm:rounded-[36px] sm:p-10";
 
 const STEPS = [
-  ["Verify", "Enter your name, mobile and BSP number. Only IBS Mumbai batchmates can order."],
-  ["Choose", "Pick a ready-made design, or upload your own picture for a Custom magnet."],
-  ["Pay on delivery", "No payment online. We hand it over and you pay cash."],
+  ["Verify", "Your BSP number and college email. Only IBS Mumbai batchmates can order."],
+  ["Choose", "A ready-made design, or your own photo in the size you like."],
+  ["Pay on delivery", "We hand it over on campus. You pay cash. No card, no UPI."],
 ] as const;
 
-const MARQUEE = ["custom magnets for your space", "stick it", "stay cute"] as const;
-
-const dot = "radial-gradient(var(--sns-sunshine-deep) 2.5px, transparent 2.5px)";
-const cardShadow = "shadow-[0_7px_0_rgba(27,27,47,0.18)]";
-
-const SURFACES: readonly { title: string; text: string; card: string; tilt: string; icon: ReactNode }[] = [
-  {
-    title: "Fridge",
-    text: "The classic. Instant kitchen personality.",
-    card: "bg-accent",
-    tilt: "-2deg",
-    icon: (
-      <>
-        <rect x="22" y="8" width="36" height="64" rx="7" fill="#fff" />
-        <path d="M22 34h36M29 18v8M29 42v14" />
-      </>
-    ),
-  },
-  {
-    title: "Locker",
-    text: "Turn a boring grey door into your own little gallery.",
-    card: "bg-surface",
-    tilt: "1.5deg",
-    icon: (
-      <>
-        <rect x="12" y="10" width="26" height="60" rx="4" fill="#fff" />
-        <rect x="42" y="10" width="26" height="60" rx="4" fill="#fff" />
-        <path d="M18 26h14M48 26h14M32 46v6M48 46v6" />
-      </>
-    ),
-  },
-  {
-    title: "Cupboard",
-    text: "Give your hostel almirah a proper glow-up.",
-    card: "bg-[#F8C6C6]",
-    tilt: "-1.5deg",
-    icon: <path d="M14 62V28h52v34M10 62h60M14 28l12-14h28l12 14M30 40v14M50 40v14" fill="#fff" />,
-  },
-  {
-    title: "Whiteboard",
-    text: "Pin up goals, memes and memories.",
-    card: "bg-[#CFE8D6]",
-    tilt: "2deg",
-    icon: (
-      <>
-        <rect x="8" y="14" width="64" height="44" rx="5" fill="#fff" />
-        <path d="M28 58l-6 12M52 58l6 12M20 28h22M20 38h34" />
-      </>
-    ),
-  },
-];
-
-const PERKS = [
-  ["Instant glow-up", "One 5×7 inch magnet turns a plain surface into a little moment that feels like you.", "bg-magnet"],
-  ["Zero commitment", "No glue, no nails. Stick it, move it, restick it whenever your mood changes.", "bg-accent"],
-  ["Made of you", "Upload a photo, a quote, a meme or an inside joke. We print it exactly as you send it.", "bg-fg"],
-] as const;
-
-const PERK_TILT = ["-1.5deg", "1deg", "-1deg"] as const;
-
-const PLANS = [
-  ["basic", "Basic", "Ready-made designs, picked by us.", ["5×7 inch magnet sticker", "Choose from our designs", "Ready fast"]],
-  ["custom", "Custom", "Your photo, your space.", ["5×7 inch magnet sticker", "Upload any JPG, PNG or WEBP", "Printed exactly as you send it"]],
-] as const;
-
-const bigButton =
-  "press inline-flex h-14 items-center justify-center gap-2 rounded-full px-9 text-lg font-bold sm:h-[68px] sm:px-11 sm:text-[22px]";
-
-function Tick() {
+function Chevron() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-[22px] flex-none"
-      fill="none"
-      stroke="var(--sns-magnet-red)"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 12l5 5L20 6" />
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 5l7 7-7 7" />
     </svg>
   );
 }
 
-function Spark() {
-  return (
-    <svg aria-hidden="true" viewBox="-100 -100 200 200" className="size-[22px] flex-none">
-      <path d="M0 -100Q10 -10 100 0Q10 10 0 100Q-10 10 -100 0Q-10 -10 0 -100Z" fill="var(--sns-sunshine)" />
-    </svg>
-  );
-}
+const textLink = "inline-flex min-h-11 items-center gap-1 text-lg font-bold text-link hover:underline";
 
 export default async function Home() {
-  const prices = await getPrices();
+  const [prices, limit] = await Promise.all([getPrices(), getDailyLimit()]);
+  const hero = imagesIn("home/hero");
+  const top = Math.max(...Object.values(prices.sizes));
+
   return (
-    <>
+    <div className="pop">
       <SiteHeader />
 
       <main>
-        {/* Hero: dotted sunshine band, steel "fridge" panel with real stickers */}
-        <section
-          className="relative overflow-hidden bg-accent"
-          style={{ backgroundImage: dot, backgroundSize: "30px 30px" }}
-        >
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-64 -left-48 size-[620px] rounded-full bg-bg opacity-35"
-          />
-          <div className="relative mx-auto flex max-w-[1280px] flex-col items-center gap-12 px-5 pb-16 pt-12 sm:px-16 sm:pb-20 lg:min-h-[700px] lg:flex-row lg:gap-10">
-            <Reveal className="relative z-10 max-w-[660px] flex-1 text-center lg:text-left">
-              <p className="inline-block rounded-full bg-bg px-6 py-2.5 text-lg font-semibold">For IBS Mumbai</p>
-              <h1 className="mb-6 mt-6 text-[clamp(2.75rem,7vw,5.25rem)] font-bold leading-none tracking-[-0.02em]">
-                Make your space look{" "}
-                <span className="inline-block -rotate-2 rounded-[26px] bg-fg px-5 text-accent">like you.</span>
-              </h1>
-              <p className="mx-auto mb-9 max-w-[600px] text-xl leading-normal sm:text-2xl lg:mx-0">
-                5×7 inch magnet stickers for your fridge, locker, cupboard or whiteboard. Pick a ready-made design or
-                print your own picture. Pay cash when it&apos;s in your hands.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4 lg:justify-start">
-                <Link
-                  href="/shop"
-                  className={`${bigButton} bg-fg text-bg shadow-[0_6px_0_rgba(0,0,0,0.3)] hover:bg-magnet hover:text-white`}
-                >
-                  Shop now
-                </Link>
-                <Link
-                  href="/order?variant=custom"
-                  className={`${bigButton} border-[3px] border-fg hover:bg-fg hover:text-accent`}
-                >
-                  Make a custom one
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    className="size-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </Link>
+        {/* Hero: aurora backdrop, one headline, a fan of real designs */}
+        <section className="relative overflow-hidden pt-12 text-center sm:pt-20">
+          <div aria-hidden="true" className="aurora"><i /><i /><i /></div>
+          <div className={`${wrap} relative`}>
+            <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-semibold">
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-[var(--pop-mint)]" /> Made for IBS Mumbai
+            </p>
+            <h1 className={`mx-auto mt-5 max-w-[14ch] text-[clamp(2.7rem,9vw,6.4rem)] leading-[1.02] ${bigH}`}>
+              Make your space look <span className="relative inline-block whitespace-nowrap"><span aria-hidden="true" className="absolute inset-x-[-0.1em] bottom-[0.05em] top-[0.45em] -z-10 -rotate-1 rounded-md bg-accent" />like you.</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-[34ch] text-xl text-muted sm:mt-6 sm:text-2xl">
+              Magnet stickers, ready-made or made from your own photo. Pay cash when it&apos;s in your hands.
+            </p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-6">
+              <Link href="/shop" className="btn btn-night press h-12 px-8 text-lg">Shop designs · ₹{prices.basic}</Link>
+              <Link href="/order?variant=custom" className={textLink}>Personalize yours <Chevron /></Link>
+            </div>
+          </div>
+          <dl className="relative mx-auto mt-10 grid max-w-2xl grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-white/80 py-4 text-center sm:mt-12">
+            {[[`₹${prices.basic}`, "ready-made"], ["5 × 7 in", "default size"], ["Cash", "on delivery"]].map(([v, l]) => (
+              <div key={l} className="px-2">
+                <dt className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">{v}</dt>
+                <dd className="text-xs text-muted sm:text-sm">{l}</dd>
               </div>
-            </Reveal>
-
-            <Reveal delay={0.1} className="w-full max-w-[560px] lg:flex-[0_0_560px]">
-              <div
-                aria-hidden="true"
-                className="relative aspect-[560/620] w-full rotate-2 overflow-hidden rounded-[44px] shadow-[0_14px_0_rgba(27,27,47,0.22),inset_0_0_0_6px_rgba(255,255,255,0.35)]"
-                style={{ background: "linear-gradient(135deg, #E3DFD8, #B9B3A9 55%, #9A948A)" }}
-              >
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 2px, rgba(0,0,0,0.03) 2px 4px)",
-                  }}
-                />
-                <div
-                  className="absolute right-[5%] top-[14%] h-[37%] w-[3.2%] rounded-xl shadow-[3px_4px_8px_rgba(0,0,0,0.3)]"
-                  style={{ background: "linear-gradient(90deg, #F3F4F7, #9EA3AE)" }}
-                />
-                <div className="absolute inset-x-0 top-[56%] h-1.5 bg-black/15" />
-                <Sticker name="01-motivation/dream-big-start-small" tilt={-6} className="absolute left-[2%] top-[2%] w-[54%]" />
-                <Sticker name="06-gen-z-and-funny/overthinking-brb" tilt={5} className="absolute left-[40%] top-[34%] w-[54%]" />
-                <Sticker name="05-self-love-and-good-vibes/glow-from-within" tilt={-5} className="absolute left-[4%] top-[58%] w-[40%]" />
-              </div>
-            </Reveal>
+            ))}
+          </dl>
+          <div className="relative mt-6 pt-16 sm:mt-8 sm:pt-28">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 select-none text-center text-[clamp(6rem,24vw,19rem)] leading-[0.82] font-black tracking-[-0.06em] text-[rgba(75,47,214,0.1)]">STICK</span>
+            <StickerFan />
           </div>
         </section>
 
-        {/* Marquee strip */}
-        <div className="overflow-hidden bg-fg py-5 text-[22px] font-bold text-bg sm:text-[26px]" aria-hidden="true">
-          <div className="marquee-track">
-            {[0, 1].map((copy) => (
-              <div key={copy} className="flex flex-none items-center">
-                {[0, 1, 2].flatMap((round) =>
-                  MARQUEE.map((phrase) => (
-                    <span key={`${round}-${phrase}`} className="mr-9 inline-flex items-center gap-9 whitespace-nowrap">
-                      {phrase}
-                      <Spark />
-                    </span>
-                  )),
-                )}
+        {/* A slow line of words keeps the page alive between sections */}
+        <div aria-hidden="true" className="marquee border-y border-line bg-[var(--pop-pink)] py-4">
+          <div className="marquee-track text-2xl font-bold tracking-[-0.01em] sm:text-4xl">
+            {[0, 1].map((c) => (
+              <div key={c} className="flex flex-none items-center">
+                {["stick it", "move it", "restick it", "stay cute", "make it yours"].flatMap((w, r) => [0, 1].map((x) => (
+                  <span key={`${r}-${x}`} className="mr-8 inline-flex items-center gap-8 whitespace-nowrap">
+                    {w}
+                    <svg viewBox="0 0 24 24" className="size-6 flex-none text-fg sm:size-8" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" /></svg>
+                  </span>
+                )))}
               </div>
             ))}
           </div>
         </div>
 
-        {/* Video */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-6 pt-20 text-center sm:px-16 sm:pt-[110px]">
-          <Reveal>
-            <h2 className="mb-10 text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-none">See it in action.</h2>
-            <div
-              className="mx-auto max-w-[900px] rounded-[40px] border-4 border-fg bg-accent p-4 shadow-[0_12px_0_rgba(27,27,47,0.18)] sm:p-8"
-              style={{ backgroundImage: dot, backgroundSize: "30px 30px" }}
-            >
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                aria-label="stickNstay sticker drop video with voiceover"
-                className="w-full rounded-[24px] border-[3px] border-fg bg-fg"
-                src="/sticknstay-sticker-drop-voiceover.mp4#t=0.1"
-              >
-                Your browser does not support video playback.
-              </video>
+        {/* Highlights: bento grid (layout adapted from "Feature Bento" on 21st.dev, restyled and filled with our own facts) */}
+        <section className={`${wrap} py-20 sm:py-32`}>
+          <h2 className={`max-w-[18ch] text-[clamp(2rem,6vw,4rem)] leading-[1.04] ${bigH}`}>Small magnet. Big difference.</h2>
+          <Batch>
+            <div className="mt-10 grid gap-4 sm:mt-14 md:auto-rows-[250px] md:grid-cols-3">
+              <div data-b className={`${tile} bg-[linear-gradient(145deg,#8a6dff,#4b2fd6_70%)] text-white md:col-span-2 md:row-span-2`}>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-sm font-bold uppercase tracking-[0.12em]"><span className="size-2 rounded-full bg-[var(--pop-mint)]" />Stick</p>
+                <h3 className="mt-4 max-w-[12ch] text-[clamp(2rem,5vw,3.6rem)] leading-[1.04] font-bold tracking-[-0.02em]">No glue. No nails. No stress.</h3>
+                <p className="mt-4 max-w-[30ch] text-lg text-white/85">Stick it on a fridge, locker, cupboard or whiteboard. Move it whenever your mood changes.</p>
+                <div aria-hidden="true" className="relative mt-8 h-56 sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:h-[44%]">
+                  <div className="absolute inset-x-[10%] bottom-0 top-0 rounded-t-[24px] bg-[linear-gradient(100deg,#e4e8ec,#fbfcfd_35%,#d9dee3_70%,#eef0f3)]">
+                    <div className="absolute right-[7%] top-[10%] h-[34%] w-[3%] rounded-full bg-[linear-gradient(90deg,#aab0b8,#f3f5f7_45%,#9aa1aa)]" />
+                    <div className="absolute left-[8%] top-[14%] w-[30%] rotate-[-6deg] shadow-[0_10px_16px_-6px_rgba(0,0,0,0.6)]"><div className="aspect-[5/7] overflow-hidden rounded-[5px] bg-white p-1"><Image src={FAN[2].src} alt="" width={400} height={400} className="size-full object-contain" /></div></div>
+                    <div className="absolute left-[40%] top-[26%] w-[30%] rotate-[5deg] shadow-[0_10px_16px_-6px_rgba(0,0,0,0.6)]"><div className="aspect-[5/7] overflow-hidden rounded-[5px] bg-white p-1"><Image src={FAN[4].src} alt="" width={400} height={400} className="size-full object-contain" /></div></div>
+                  </div>
+                </div>
+              </div>
+              <div data-b className={`${tile} flex flex-col justify-between bg-accent`}>
+                <p className="text-sm font-bold uppercase tracking-[0.14em]">Ready-made · 5 × 7 in</p>
+                <p className="text-[clamp(3.6rem,8vw,5rem)] leading-none font-bold tracking-[-0.03em]">₹{prices.basic}</p>
+              </div>
+              <Link data-b href="/order?variant=custom" className={`${tile} group flex flex-col justify-between bg-fg text-white`}>
+                <div className="flex items-start justify-between">
+                  <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]">Personalize</span>
+                  <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-white/20 text-xl transition-transform group-hover:rotate-45">↗</span>
+                </div>
+                <h3 className="text-2xl leading-tight font-bold">Your photo,<br />your size.</h3>
+              </Link>
+              <div data-b className={`${tile} flex flex-col justify-center bg-[var(--pop-pink)]`}>
+                <p className="text-5xl leading-none font-bold">{limit}</p>
+                <p className="mt-2 text-sm font-bold uppercase tracking-[0.14em]">per student, per day</p>
+                <a href={whatsappUrl("Hi stickNStay! I'd like to order a large batch.")} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-1 font-bold underline-offset-4 hover:underline">
+                  Need more? WhatsApp us <Chevron />
+                </a>
+              </div>
+              <div data-b className={`${tile} flex flex-col justify-center bg-[var(--pop-mint)]`}>
+                <p className="text-sm font-bold uppercase tracking-[0.14em]">Pay</p>
+                <h3 className="mt-2 text-3xl leading-[1.05] font-bold tracking-[-0.02em]">Cash on delivery.</h3>
+                <p className="mt-2">No card, no UPI.</p>
+              </div>
             </div>
-          </Reveal>
+          </Batch>
         </section>
 
-        {/* Surfaces */}
-        <section className="mx-auto max-w-[1280px] px-5 pb-24 pt-20 sm:px-16 sm:pb-[110px] sm:pt-[90px]">
-          <Reveal>
-            <h2 className="mb-3 text-center text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-none">
-              Stick it anywhere magnetic.
-            </h2>
-            <p className="mb-14 text-center text-xl text-muted sm:text-[22px]">
-              If a fridge magnet sticks to it, so will yours.
-            </p>
-          </Reveal>
-          <ul className="grid grid-cols-2 gap-5 lg:grid-cols-4 lg:gap-[26px]">
-            {SURFACES.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.06}>
-                <li
-                  style={{ rotate: s.tilt }}
-                  className={`h-full list-none rounded-[30px] border-[3px] border-fg p-5 sm:px-[26px] sm:py-[30px] ${cardShadow} ${s.card}`}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 80 80"
-                    className="size-[74px]"
-                    fill="none"
-                    stroke="var(--sns-ink)"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    {s.icon}
-                  </svg>
-                  <h3 className="mb-2 mt-4 text-[30px] leading-none">{s.title}</h3>
-                  <p className="text-lg leading-snug">{s.text}</p>
+        {/* A wall of real designs */}
+        <section aria-labelledby="wall-heading" className="overflow-hidden border-y border-line bg-paper py-16 sm:py-24">
+          <div className={`${wrap} mb-10 text-center`}>
+            <h2 id="wall-heading" className={`mx-auto max-w-[16ch] text-[clamp(2rem,6vw,4rem)] leading-[1.04] ${bigH}`}>70+ designs. Find yours.</h2>
+            <Link href="/shop" className={`${textLink} mt-2`}>Browse the shop <Chevron /></Link>
+          </div>
+          <StickerWall />
+        </section>
+
+        {/* Where it sticks */}
+        <section className={`${wrap} py-20 sm:py-32`}>
+          <h2 className={`max-w-[16ch] text-[clamp(2rem,6vw,4rem)] leading-[1.04] ${bigH}`}>Sticks anywhere a magnet does.</h2>
+          <Batch>
+            <ul className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 lg:grid-cols-4">
+              {SCENES.map((sc) => (
+                <li key={sc.name} data-b>
+                  <div className={`relative aspect-[4/5] overflow-hidden rounded-[24px] sm:rounded-[32px] ${sc.bg}`} aria-hidden="true">{sc.art}</div>
+                  <h3 className="mt-3 text-xl font-bold tracking-[-0.01em]">{sc.name}</h3>
+                  <p className="text-muted">{sc.note}</p>
                 </li>
-              </Reveal>
-            ))}
-          </ul>
-        </section>
-
-        {/* Perks */}
-        <section className="bg-paper px-5 pb-24 pt-20 sm:px-16 sm:pb-[120px] sm:pt-[110px]">
-          <div className="mx-auto max-w-[1152px]">
-            <Reveal>
-              <h2 className="mb-16 text-center text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-none sm:mb-[70px]">
-                Why you&apos;ll love it.
-              </h2>
-            </Reveal>
-            <div className="grid gap-12 md:grid-cols-3 md:gap-9">
-              {PERKS.map(([title, text, bar], i) => (
-                <Reveal key={title} delay={i * 0.08}>
-                  <article
-                    style={{ rotate: PERK_TILT[i] }}
-                    className="relative h-full rounded-[32px] bg-surface px-[34px] pb-[38px] pt-[54px] shadow-[0_8px_0_rgba(27,27,47,0.1)]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-[18px] left-1/2 size-[38px] -translate-x-1/2 rounded-full shadow-[0_4px_8px_rgba(0,0,0,0.25)]"
-                      style={{ background: "radial-gradient(circle at 35% 30%, #fff, #C9CED8 45%, #8A90A0)" }}
-                    />
-                    <div aria-hidden="true" className={`mb-[22px] h-2 w-14 rounded-full ${bar}`} />
-                    <h3 className="mb-3 text-[32px] leading-[1.1]">{title}</h3>
-                    <p className="text-[19px] leading-[1.55] text-muted">{text}</p>
-                  </article>
-                </Reveal>
               ))}
-            </div>
+            </ul>
+          </Batch>
+        </section>
+
+        {/* Pick a size */}
+        <section className="bg-paper" aria-labelledby="size-heading">
+          <div className={`${wrap} pt-20 text-center sm:pt-32`}>
+            <h2 id="size-heading" className={`mx-auto max-w-[14ch] text-[clamp(2.2rem,7vw,5rem)] leading-[1.02] ${bigH}`}>Pick a size. Any size.</h2>
+            <p className="mx-auto mt-4 max-w-[34ch] text-xl text-muted">Four sizes, in portrait or landscape. The price follows.</p>
+          </div>
+          <div className="py-12 sm:py-16">
+            <SizeStory sizes={prices.sizes} image={hero[0]?.src ?? null} />
           </div>
         </section>
 
-        {/* Pricing */}
-        <section id="prices" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 pb-10 pt-20 sm:px-16 sm:pt-[110px]">
-          <Reveal>
-            <h2 className="mb-14 text-center text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-none sm:mb-[60px]">
-              Two ways to stick.
-            </h2>
-          </Reveal>
-          <div className="grid gap-9 md:grid-cols-2">
-            {PLANS.map(([variant, title, blurb, bullets], i) => {
-              const custom = variant === "custom";
-              return (
-                <Reveal key={variant} delay={i * 0.08}>
-                  <article
-                    className={`flex h-full flex-col rounded-[36px] px-8 py-10 sm:px-10 sm:py-11 ${
-                      custom
-                        ? "border-[3px] border-fg bg-accent shadow-[0_8px_0_var(--sns-ink)]"
-                        : "border-[3px] border-line bg-surface shadow-[0_8px_0_rgba(27,27,47,0.08)]"
-                    }`}
-                  >
-                    <h3 className="mb-1.5 text-4xl">{title}</h3>
-                    <p className={`mb-6 text-[19px] ${custom ? "" : "text-muted"}`}>{blurb}</p>
-                    <p className="mb-6 text-[76px] font-bold leading-none">
-                      ₹{prices[variant]}
-                      <span className={`ml-1 text-[22px] font-medium ${custom ? "" : "text-muted"}`}>each</span>
-                    </p>
-                    <ul className="mb-8 flex-1 space-y-3.5">
-                      {bullets.map((b) => (
-                        <li key={b} className="flex items-center gap-3 text-[19px]">
-                          <Tick />
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      href={custom ? "/order?variant=custom" : "/shop"}
-                      className={`press inline-flex h-16 w-full items-center justify-center rounded-full text-xl font-bold ${
-                        custom
-                          ? "bg-fg text-bg hover:bg-magnet hover:text-white"
-                          : "bg-accent shadow-[0_5px_0_#C9A23A] hover:bg-accent-deep"
-                      }`}
-                    >
-                      {custom ? "Order Custom" : "Shop ready-made"}
-                    </Link>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-          <p className="mt-8 text-center text-lg text-muted">
-            Up to {DAILY_LIMIT} magnets per student per day · Cash on delivery only
+        {/* Two ways */}
+        <section id="prices" className={`${wrap} scroll-mt-16 py-20 sm:py-32`}>
+          <h2 className={`text-center text-[clamp(2rem,6vw,4rem)] leading-[1.04] ${bigH}`}>Two ways to stick.</h2>
+          <Batch>
+            <div className="mt-10 grid gap-4 sm:mt-14 sm:gap-5 md:grid-cols-2">
+              <div data-b className={`${tile} flex flex-col bg-surface`}>
+                <h3 className="text-3xl font-bold tracking-[-0.02em]">Ready-made</h3>
+                <p className="mt-1 text-lg text-muted">Designs picked by us. 5 × 7 inches.</p>
+                <p className="mt-8 text-[clamp(3.6rem,10vw,5.5rem)] leading-none font-bold tracking-[-0.03em]">₹{prices.basic}</p>
+                <p className="mt-1 text-muted">each</p>
+                <Link href="/shop" className="btn btn-night press mt-8 h-12 w-full sm:w-auto sm:self-start sm:px-8">Shop designs</Link>
+              </div>
+              <div data-b className={`${tile} flex flex-col bg-fg text-white`}>
+                <h3 className="text-3xl font-bold tracking-[-0.02em]">Personalization</h3>
+                <p className="mt-1 text-lg text-white/70">Your photo, your size.</p>
+                <p className="mt-8 text-[clamp(3.6rem,10vw,5.5rem)] leading-none font-bold tracking-[-0.03em] text-accent">
+                  <span className="mr-2 text-xl font-semibold text-white/60">from</span>₹{prices.custom}
+                </p>
+                <ul className="mt-6 space-y-2" aria-label="Sizes and prices">
+                  {Object.entries(prices.sizes).map(([k, v]) => (
+                    <li key={k} className="grid grid-cols-[1fr_auto] items-center gap-3 text-base">
+                      <span className="text-white/80">{k.replace("x", " × ")} in</span>
+                      <span className="font-bold tabular-nums">₹{v}</span>
+                      <span aria-hidden="true" className="col-span-2 h-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-accent" style={{ width: `${(v / top) * 100}%` }} /></span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/order?variant=custom" className="btn press mt-8 h-12 w-full sm:w-auto sm:self-start sm:px-8">Personalize yours</Link>
+              </div>
+            </div>
+          </Batch>
+          <p className="mt-6 text-center text-sm text-muted sm:mt-8">
+            Cash on delivery only · Up to {limit} magnets per student per day · More than that? <a href={`tel:+${PHONE.whatsapp}`} className="font-semibold text-link hover:underline">{PHONE.display}</a>
           </p>
         </section>
 
         {/* How it works */}
-        <section className="mx-auto max-w-[1152px] px-5 pb-20 pt-24 sm:px-16 sm:pb-[90px] sm:pt-[110px]">
-          <Reveal>
-            <h2 className="mb-20 text-center text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-none">
-              How it works.
-            </h2>
-          </Reveal>
-          <ol className="grid gap-14 md:grid-cols-3 md:gap-9">
-            {STEPS.map(([title, text], i) => (
-              <Reveal key={title} delay={i * 0.08}>
-                <li className="relative h-full list-none rounded-[30px] bg-surface px-[30px] pb-[34px] pt-12 shadow-[0_7px_0_rgba(27,27,47,0.1)]">
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-[30px] left-[30px] grid size-[60px] place-items-center rounded-full bg-fg text-[30px] font-bold text-accent shadow-[0_5px_0_#000]"
-                  >
-                    {i + 1}
-                  </span>
-                  <h3 className="mb-2.5 text-[32px] leading-none">{title}</h3>
-                  <p className="text-[19px] leading-normal text-muted">{text}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
-          <p className="mt-12 text-center text-xl">
-            Got questions?{" "}
-            <Link href="/faq" className="font-bold text-link hover:underline">
-              Read the FAQ
-            </Link>
-          </p>
+        <section className="border-t border-line bg-surface py-20 sm:py-32">
+          <div className={wrap}>
+            <h2 className={`text-[clamp(2rem,6vw,4rem)] leading-[1.04] ${bigH}`}>Three steps. That&apos;s it.</h2>
+            <Batch>
+              <ol className="mt-10 grid gap-10 sm:mt-14 md:grid-cols-3 md:gap-8">
+                {STEPS.map(([title, text], n) => (
+                  <li key={title} data-b>
+                    <span aria-hidden="true" className="block text-[5.5rem] leading-none font-bold tracking-[-0.04em] text-accent-deep [-webkit-text-stroke:0]">{n + 1}</span>
+                    <h3 className="mt-2 text-2xl font-bold tracking-[-0.01em]">{title}</h3>
+                    <p className="mt-2 max-w-[30ch] text-lg text-muted">{text}</p>
+                  </li>
+                ))}
+              </ol>
+            </Batch>
+            <Link href="/faq" className={`${textLink} mt-10`}>Read the FAQ <Chevron /></Link>
+          </div>
         </section>
 
-        {/* Call to action */}
-        <section className="relative overflow-hidden bg-accent px-5 py-20 text-center sm:px-16 sm:py-24">
-          <Sticker name="08-doodle-icons/magnet" tilt={-12} className="absolute left-4 top-4 hidden w-20 sm:block lg:left-16 lg:w-28" />
-          <Sticker name="08-doodle-icons/star" tilt={12} className="absolute bottom-4 right-4 hidden w-20 sm:block lg:right-16 lg:w-28" />
+        {/* Close */}
+        <section className="relative overflow-hidden bg-[linear-gradient(160deg,#4b2fd6,#1a1340_75%)] px-4 py-24 text-center text-white sm:py-36">
+          <div aria-hidden="true" className="absolute -left-6 top-10 hidden w-36 -rotate-12 overflow-hidden rounded-[6px] shadow-2xl md:block lg:left-16 lg:w-44"><div className="aspect-[5/7]"><MagnetFace face="vibes" /></div></div>
+          <div aria-hidden="true" className="absolute -right-6 bottom-10 hidden w-36 rotate-12 overflow-hidden rounded-[6px] shadow-2xl md:block lg:right-16 lg:w-44"><div className="aspect-[5/7]"><MagnetFace face="main" /></div></div>
           <div className="relative">
-            <h2 className="mb-9 text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.05]">
-              Ready to give your <br className="hidden sm:block" />
-              corner a glow-up?
-            </h2>
-            <div className="flex flex-wrap justify-center gap-5">
-              <Link
-                href="/shop"
-                className={`${bigButton} bg-fg text-bg shadow-[0_6px_0_rgba(0,0,0,0.25)] hover:bg-magnet hover:text-white`}
-              >
-                Shop now
-              </Link>
-              <Link href="/about" className={`${bigButton} border-[3px] border-fg hover:bg-fg hover:text-accent`}>
-                Our story
-              </Link>
-            </div>
+          <h2 className={`mx-auto max-w-[14ch] text-[clamp(2.4rem,8vw,5.5rem)] leading-[1.02] ${bigH}`}>Give your corner a glow-up.</h2>
+          <div className="mt-9 flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-6">
+            <Link href="/shop" className="btn press h-12 px-8 text-lg">Shop designs</Link>
+            <Link href="/order?variant=custom" className="inline-flex min-h-11 items-center gap-1 text-lg font-bold text-accent hover:underline">Personalize yours <Chevron /></Link>
+          </div>
           </div>
         </section>
       </main>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

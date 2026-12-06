@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { MAX_DAILY_LIMIT } from "./rules";
 
 const SLUG = /^[a-z0-9-]{1,60}$/;
 // Product art lives in public/ (next/image only serves local files), so only local sticker paths are allowed.
-const IMAGE_PATH = /^\/stickers\/[a-z0-9-]+\/[a-z0-9-]+\.(webp|png|jpg)$/;
+const IMAGE_PATH = /^\/(products|stickers)(\/[a-z0-9-]+)+\.(webp|png|jpg|jpeg|avif)$/;
 
 const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 
@@ -14,7 +15,7 @@ export const productSchema = z.object({
   category_slug: z.string().trim().regex(SLUG, "Pick a category"),
   image_url: z.preprocess(
     blankToUndefined,
-    z.string().trim().regex(IMAGE_PATH, "Image must look like /stickers/genre/name.webp").optional(),
+    z.string().trim().regex(IMAGE_PATH, "Image must look like /products/shop/products/name.webp or /stickers/genre/name.webp").optional(),
   ),
   sort: z.coerce.number().int("Sort must be a whole number").min(0).max(9999),
   active: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
@@ -48,3 +49,27 @@ export function adminRedirect(path: unknown, message: string, fallback = "/admin
 
 /** Postgres error codes we turn into friendly text. */
 export const PG = { unique: "23505", foreignKey: "23503" } as const;
+
+/** Whole-number field from a form: "" and non-numbers fail with `label` in the message. */
+const wholeNumber = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, `${label} is required`)
+    .transform((v) => Number(v))
+    .refine((n) => Number.isInteger(n), `${label} must be a whole number`)
+    .refine((n) => n >= min && n <= max, `${label} must be between ${min} and ${max}`);
+
+const price = (label: string) => wholeNumber(label, 1, 9999);
+
+/** The settings an admin can change. Keys are the rows in the `settings` table. */
+export const settingsSchema = z.object({
+  daily_limit: wholeNumber("Daily limit", 1, MAX_DAILY_LIMIT),
+  price_basic: price("Basic price"),
+  price_custom: price("Personalization 5 × 7 price"),
+  price_custom_5x8: price("Personalization 5 × 8 price"),
+  price_custom_5x10: price("Personalization 5 × 10 price"),
+  price_custom_10x10: price("Personalization 10 × 10 price"),
+});
+
+export type SettingsInput = z.infer<typeof settingsSchema>;

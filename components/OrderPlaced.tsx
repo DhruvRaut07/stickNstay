@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { CheckBadge } from "./CheckBadge";
-import { Sticker } from "./Sticker";
+import { ProductImage } from "./ProductImage";
 import { Toast } from "./Toast";
 
-type OrderPlacedProps = { code: string; variant: string; qty: number; total: number };
+type OrderPlacedProps = { code: string; variant: string; qty: number; total: number; size?: string | null; image?: string | null };
 
 /** "Order placed" screen, shared by /thank-you/[code] and the in-form demo fallback. */
-export function OrderPlaced({ code, variant, qty, total }: OrderPlacedProps) {
+export function OrderPlaced({ code, variant, qty, total, size, image }: OrderPlacedProps) {
   const rows = [
-    ["Item", `${qty} × ${variant} magnet`],
-    ["Size", "5×7 inches"],
+    ["Item", `${qty} × ${variant === "custom" ? "Personalization" : "ready-made"} magnet`],
+    ["Size", size ?? "5 × 7 in"],
     ["Pay on delivery", `₹${total} in cash`],
   ];
 
@@ -53,7 +53,7 @@ export function OrderPlaced({ code, variant, qty, total }: OrderPlacedProps) {
           Browse the shop
         </Link>
       </div>
-      <Sticker name="07-desi-hinglish/sab-badhiya" tilt={4} className="mt-10 w-44" />
+      <ProductImage src={image ?? null} alt="" hint="shared (name it order-placed)" rotate={4} className="mt-10 w-44" />
 
     </div>
   );

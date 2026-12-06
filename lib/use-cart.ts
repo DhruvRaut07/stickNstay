@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useDailyLimit } from "@/components/DailyLimitProvider";
 import { addItem, cartCount, parseCart, removeItem, setQty, type CartItem } from "./cart";
 
 const STORAGE_KEY = "sns-cart";
@@ -51,6 +52,7 @@ const subscribeNever = (): (() => void) => () => {};
 
 /** The shared cart. State lives in localStorage so it survives reloads and syncs across tabs. */
 export function useCart() {
+  const limit = useDailyLimit();
   const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   // False on the server and during hydration, so pages can avoid flashing an empty cart.
   const ready = useSyncExternalStore(subscribeNever, () => true, () => false);
@@ -58,8 +60,9 @@ export function useCart() {
     ready,
     items,
     count: cartCount(items),
-    add: (slug: string) => write(addItem(getSnapshot(), slug)),
-    setQuantity: (slug: string, qty: number) => write(setQty(getSnapshot(), slug, qty)),
+    limit,
+    add: (slug: string) => write(addItem(getSnapshot(), slug, limit)),
+    setQuantity: (slug: string, qty: number) => write(setQty(getSnapshot(), slug, qty, limit)),
     remove: (slug: string) => write(removeItem(getSnapshot(), slug)),
     clear: () => write(EMPTY),
   };

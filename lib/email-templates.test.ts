@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parsePrices } from "./rules";
 import { esc, firstName, loginCodeEmail, orderConfirmationEmail, welcomeEmail } from "./email-templates";
 
 const site = "https://shop.example";
@@ -64,10 +65,16 @@ describe("orderConfirmationEmail", () => {
     expect(evil.html).toContain("&lt;i&gt;hi&lt;/i&gt;");
   });
 
-  it("describes a custom photo order without an items list", () => {
-    const custom = orderConfirmationEmail({ code: "SNS-1", name: "A B", variant: "custom", qty: 2, total: 100 }, site);
-    expect(custom.html).toContain("Custom photo magnet");
-    expect(custom.html).toContain("print your photo exactly as you sent it");
+  it("describes a personalization order with its size and without an items list", () => {
+    const custom = orderConfirmationEmail({ code: "SNS-1", name: "A B", variant: "custom", size: "7 × 5 in", qty: 2, total: 140 }, site);
+    expect(custom.html).toContain("Personalization magnet, 7 × 5 in");
+    expect(custom.html).toContain("print your photo at the size you chose");
+  });
+
+  it("names a personalization order even before a size is known", () => {
+    const custom = orderConfirmationEmail({ code: "SNS-2", name: "A B", variant: "custom", qty: 1, total: 60 }, site);
+    expect(custom.html).toContain("Personalization magnet");
+    expect(custom.html).not.toContain("Personalization magnet,");
   });
 });
 
@@ -86,7 +93,7 @@ describe("loginCodeEmail", () => {
 });
 
 describe("welcomeEmail", () => {
-  const mail = welcomeEmail("RANVIJAY SINGH", { basic: 40, custom: 50 }, site);
+  const mail = welcomeEmail("RANVIJAY SINGH", parsePrices([{ key: "price_basic", value: 40 }, { key: "price_custom", value: 50 }]), site);
 
   it("greets by first name and shows the live prices", () => {
     expect(mail.subject).toBe("Welcome to stickNstay, Ranvijay!");

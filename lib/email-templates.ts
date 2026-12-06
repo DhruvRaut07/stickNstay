@@ -1,4 +1,4 @@
-import { DAILY_LIMIT, type Prices } from "./rules";
+import { DEFAULT_DAILY_LIMIT, type Prices } from "./rules";
 
 /** Branded HTML + plain-text emails. Pure functions (no I/O), so they are easy to test and preview. */
 
@@ -8,6 +8,7 @@ export type OrderSummary = {
   code: string;
   name: string;
   variant: "basic" | "custom";
+  size?: string;
   qty: number;
   total: number;
   note?: string;
@@ -93,7 +94,7 @@ function layout(o: { title: string; preheader: string; site: string; body: strin
 <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px">
 <tr><td align="center" bgcolor="${C.sun}" style="background:${C.sun};border-radius:28px 28px 0 0;padding:30px 24px 26px">
 <a href="${site}" style="text-decoration:none">${img(site, "logo-on-yellow.png", 200, "stickNstay")}</a></td></tr>
-<tr><td align="center" bgcolor="${C.ink}" style="background:${C.ink};padding:11px 12px;${text(14, C.cream, 600, "letter-spacing:1px")}">custom magnets for your space &nbsp;✦&nbsp; stick it &nbsp;✦&nbsp; stay cute</td></tr>
+<tr><td align="center" bgcolor="${C.ink}" style="background:${C.ink};padding:11px 12px;${text(14, C.cream, 600, "letter-spacing:1px")}">personalized magnets for your space &nbsp;✦&nbsp; stick it &nbsp;✦&nbsp; stay cute</td></tr>
 <tr><td class="pad" bgcolor="${C.cream}" style="background:${C.cream};padding:36px 36px 28px">${o.body}</td></tr>
 <tr><td align="center" bgcolor="${C.ink}" style="background:${C.ink};border-radius:0 0 28px 28px;padding:30px 24px">
 ${img(site, "logo-on-dark.png", 150, "stickNstay")}
@@ -108,7 +109,7 @@ ${img(site, "logo-on-dark.png", 150, "stickNstay")}
 function orderLines(o: OrderSummary): string {
   const lines = o.items?.length
     ? o.items.map((i) => [i.name, i.qty] as const)
-    : [[o.variant === "custom" ? "Custom photo magnet" : "Magnet", o.qty] as const];
+    : [[o.variant === "custom" ? `Personalization magnet${o.size ? `, ${o.size}` : ""}` : "Magnet", o.qty] as const];
   return lines
     .map(
       ([name, qty]) => `<tr><td style="padding:7px 0;${text(16, C.ink, 600)}">${esc(name)}</td>
@@ -138,7 +139,7 @@ ${card(`<div style="${text(13, C.soft, 700, "letter-spacing:2px;margin:0 0 8px")
 <tr><td colspan="2" style="padding:8px 0 0"><div style="border-top:2px dashed ${C.line};font-size:0;line-height:0">&nbsp;</div></td></tr>
 <tr><td style="padding:12px 0 0;${text(16, C.ink, 700)}">To pay on delivery</td>
 <td align="right" style="padding:12px 0 0;${text(30, C.redDeep, 700)}">₹${o.total}</td></tr></table>
-${custom ? `<p style="margin:14px 0 0;${text(14, C.soft)}">We'll print your photo exactly as you sent it.</p>` : ""}
+${custom ? `<p style="margin:14px 0 0;${text(14, C.soft)}">We'll print your photo at the size you chose.</p>` : ""}
 ${o.note ? `<p style="margin:14px 0 0;${text(14, C.soft)}">Your note: “${esc(o.note)}”</p>` : ""}`)}
 
 <h2 style="margin:34px 0 16px;${text(24, C.ink, 700)}">What happens next</h2>
@@ -199,7 +200,7 @@ export function loginCodeEmail(code: string, site: string): Email {
 
 /* ---------- Welcome (first login) ---------- */
 
-export function welcomeEmail(name: string, prices: Prices, site: string): Email {
+export function welcomeEmail(name: string, prices: Prices, site: string, limit = DEFAULT_DAILY_LIMIT): Email {
   const first = firstName(name);
   const plan = (title: string, price: number, blurb: string, bg: string) =>
     `<td width="50%" valign="top" style="padding:6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border:2px solid ${C.ink};border-radius:22px"><tr><td style="padding:20px" align="center">
@@ -210,21 +211,21 @@ export function welcomeEmail(name: string, prices: Prices, site: string): Email 
 <div align="center">${pill("WELCOME")}</div>
 <h1 class="h1" style="margin:16px 0 8px;text-align:center;${text(40, C.ink, 700, "line-height:1.1")}">Hey ${esc(first)}, you're in!</h1>
 <p style="margin:0 0 24px;text-align:center;${text(17, C.soft)}">You're verified as an IBS Mumbai student. Time to make your space look like you.</p>
-${stickerRow(site, ["snacks-first", "dream-big-start-small", "glow-from-within"])}
-${stickerRow(site, ["overthinking-brb", "focus-mode-on", "chai-over-everything"])}
 
 <h2 style="margin:30px 0 10px;text-align:center;${text(24, C.ink, 700)}">Two ways to stick</h2>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-${plan("Basic", prices.basic, "Ready-made designs", C.white)}${plan("Custom", prices.custom, "Your own photo", C.sun)}
+${plan("Basic", prices.basic, "Ready-made designs", C.white)}${plan("Personalization", prices.custom, "Your own photo, from", C.sun)}
 </tr></table>
-<p style="margin:12px 0 26px;text-align:center;${text(14, C.soft)}">5×7 inch magnets · cash on delivery · up to ${DAILY_LIMIT} per day</p>
+<p style="margin:12px 0 26px;text-align:center;${text(14, C.soft)}">5×7 inch magnets · cash on delivery · up to ${limit} per day</p>
 
+${stickerRow(site, ["snacks-first", "dream-big-start-small", "glow-from-within"])}
+${stickerRow(site, ["overthinking-brb", "focus-mode-on", "chai-over-everything"])}
 ${step(1, "Pick a design", "Browse stickers for study, gym, vibes and more, or upload your own photo.")}
 ${step(2, "Place your order", "No payment online. It takes less than a minute.")}
 ${step(3, "Collect and pay cash", "We'll arrange the handover on campus.")}
 <div style="height:10px;line-height:10px">&nbsp;</div>
 ${button(`${site}/shop`, "Start shopping", "sun")}
-<p style="margin:18px 0 0;text-align:center;${text(15, C.soft)}">Got a photo in mind? <a href="${site}/order?variant=custom" style="color:${C.redDeep};font-weight:700">Make a custom one</a></p>`;
+<p style="margin:18px 0 0;text-align:center;${text(15, C.soft)}">Got a photo in mind? Try Personalization: <a href="${site}/order?variant=custom" style="color:${C.redDeep};font-weight:700">Personalize one</a></p>`;
 
   return {
     subject: `Welcome to stickNstay, ${first}!`,
@@ -234,11 +235,11 @@ ${button(`${site}/shop`, "Start shopping", "sun")}
       "",
       "You're verified as an IBS Mumbai student. Time to make your space look like you.",
       "",
-      `Basic: Rs ${prices.basic} (ready-made designs). Custom: Rs ${prices.custom} (your own photo).`,
-      `5x7 inch magnets, cash on delivery, up to ${DAILY_LIMIT} per day.`,
+      `Basic: Rs ${prices.basic} (ready-made designs). Personalization: from Rs ${prices.custom} (your own photo, several sizes).`,
+      `5x7 inch magnets, cash on delivery, up to ${limit} per day.`,
       "",
       `Start shopping: ${site}/shop`,
-      `Make a custom one: ${site}/order?variant=custom`,
+      `Personalize one: ${site}/order?variant=custom`,
       "",
       "stickNstay · A marketing project at IBS Mumbai",
     ].join("\n"),

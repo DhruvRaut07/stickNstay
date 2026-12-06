@@ -43,7 +43,7 @@ describe("orderSchema", () => {
   it.each([
     ["short mobile", { mobile: "12345" }],
     ["mobile starting with 5", { mobile: "5876543210" }],
-    ["qty above daily limit", { qty: "6" }],
+    ["qty above the hard ceiling", { qty: "1001" }],
     ["qty zero", { qty: "0" }],
     ["unknown variant", { variant: "deluxe" }],
     ["bad email", { email: "nope" }],
@@ -65,5 +65,31 @@ describe("detectImageType", () => {
 
   it("rejects other content even if renamed .jpg", () => {
     expect(detectImageType(new TextEncoder().encode("<?php echo 1;"))).toBeNull();
+  });
+});
+
+describe("orderSchema size and orientation", () => {
+  const base = { name: "A B", mobile: "9876543210", bsp: "BSP123", variant: "custom", qty: "1" };
+
+  it("defaults to 5x7 portrait when not given", () => {
+    const r = orderSchema.parse(base);
+    expect(r.size).toBe("5x7");
+    expect(r.orientation).toBe("portrait");
+  });
+
+  it("accepts every size we sell and both orientations", () => {
+    for (const size of ["5x7", "5x8", "5x10", "10x10"]) {
+      for (const orientation of ["portrait", "landscape"]) {
+        expect(orderSchema.safeParse({ ...base, size, orientation }).success).toBe(true);
+      }
+    }
+  });
+
+  it.each([["6x6"], ["7x5"], ["5x7;drop"], [""], ["10x12"]])("rejects the size %s", (size) => {
+    expect(orderSchema.safeParse({ ...base, size }).success).toBe(false);
+  });
+
+  it("rejects an unknown orientation", () => {
+    expect(orderSchema.safeParse({ ...base, orientation: "diagonal" }).success).toBe(false);
   });
 });

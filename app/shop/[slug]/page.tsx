@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { FridgeMockup } from "@/components/FridgeMockup";
 import { Magnet } from "@/components/Magnet";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getProduct, getProducts } from "@/lib/catalog";
-import { DAILY_LIMIT } from "@/lib/rules";
-import { getPrices } from "@/lib/settings";
+import { getDailyLimit, getPrices } from "@/lib/settings";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,7 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) return { title: "Not found: StickNstay" };
-  return { title: `${product.name}: StickNstay`, description: product.description };
+  return {
+    title: `${product.name}: StickNstay`,
+    description: product.description,
+    openGraph: { title: product.name, description: product.description, images: product.imageUrl ? [product.imageUrl] : undefined },
+  };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -33,7 +37,7 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProduct(slug);
   if (!product) notFound();
 
-  const [categoryProducts, prices] = await Promise.all([getProducts(product.categorySlug), getPrices()]);
+  const [categoryProducts, prices, limit] = await Promise.all([getProducts(product.categorySlug), getPrices(), getDailyLimit()]);
   const related = categoryProducts.filter((p) => p.slug !== product.slug);
 
   return (
@@ -51,7 +55,7 @@ export default async function ProductPage({ params }: Props) {
         </nav>
 
         <div className="mt-8 grid gap-12 md:grid-cols-2">
-          <div className="mx-auto w-full max-w-sm">
+          <div data-fly-main className="mx-auto w-full max-w-sm">
             <Magnet
               tilt="0deg"
               bg={product.artBg}
@@ -60,6 +64,13 @@ export default async function ProductPage({ params }: Props) {
               sizes="(min-width: 384px) 384px, 100vw"
               label={`${product.name} magnet design`}
             />
+            {product.imageUrl && (
+              <FridgeMockup
+                className="mt-8"
+                src={product.imageUrl}
+                alt={`${product.name} magnet on a fridge door`}
+              />
+            )}
           </div>
 
           <div>
@@ -73,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
               <Link href="/cart" className="mt-2 inline-flex min-h-11 items-center font-semibold text-link hover:underline">
                 Go to cart ›
               </Link>
-              <p className="mt-2 text-sm text-muted">Up to {DAILY_LIMIT} magnets per student per day.</p>
+              <p className="mt-2 text-sm text-muted">Up to {limit} magnets per student per day.</p>
             </div>
 
             <dl className="mt-10 divide-y divide-dashed divide-line rounded-[28px] border border-line bg-surface shadow-[var(--shadow-card)]">

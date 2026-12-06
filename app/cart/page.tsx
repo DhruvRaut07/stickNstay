@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getProducts } from "@/lib/catalog";
+import { named } from "@/lib/images";
 import { getPrices } from "@/lib/settings";
 import { CartView } from "./CartView";
 
@@ -25,7 +26,7 @@ export default async function CartPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-xl px-5 py-12">
         <h1 className="headline">Your cart.</h1>
-        <CartView catalog={catalog} price={prices.basic} />
+        <CartView catalog={catalog} price={prices.basic} emptyImage={named("shared", "empty-cart")?.src ?? null} />
       </main>
       <SiteFooter />
     </>

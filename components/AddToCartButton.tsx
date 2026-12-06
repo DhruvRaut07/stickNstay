@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { DAILY_LIMIT } from "@/lib/rules";
+import { flyToCart } from "@/lib/fly";
 import { useCart } from "@/lib/use-cart";
 
 type Props = { slug: string; name: string; size?: "card" | "page" };
 
 /** Adds one magnet to the cart. Disabled once the cart holds the daily limit. */
 export function AddToCartButton({ slug, name, size = "card" }: Props) {
-  const { count, items, add } = useCart();
+  const { count, items, add, limit } = useCart();
   const [justAdded, setJustAdded] = useState(false);
   const inCart = items.find((item) => item.slug === slug)?.qty ?? 0;
-  const isFull = count >= DAILY_LIMIT;
+  const isFull = count >= limit;
 
-  function handleAdd() {
+  function handleAdd(event: React.MouseEvent<HTMLButtonElement>) {
+    flyToCart(event.currentTarget);
     add(slug);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1500);
@@ -30,14 +31,14 @@ export function AddToCartButton({ slug, name, size = "card" }: Props) {
         disabled={isFull}
         className={`btn press ${sizing} disabled:opacity-50`}
       >
-        {justAdded ? "Added ✓" : "Add to cart"}
+        {justAdded ? "Added" : "Add to cart"}
         <span className="sr-only"> {name}</span>
       </button>
       <p role="status" className="min-h-5 text-sm text-muted">
         <span className="sr-only">{justAdded ? `${name} added to cart. ${count} in cart.` : ""}</span>
         {isFull && (
           <>
-            Cart is full ({DAILY_LIMIT} magnets max).{" "}
+            Daily limit reached ({limit} magnets).{" "}
             <Link href="/cart" className="font-semibold text-link hover:underline">
               View cart
             </Link>

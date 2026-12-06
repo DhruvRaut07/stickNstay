@@ -17,7 +17,7 @@ export function LoginHero() {
       {LAYOUT.map(([id, cls]) => (
         <MagnetSticker key={id} id={id} className={cls} />
       ))}
-      <div className="lh-tag">custom magnets for your space</div>
+      <div className="lh-tag">personalized magnets for your space</div>
     </section>
   );
 }

@@ -19,6 +19,7 @@ type Order = {
   mobile: string;
   email: string | null;
   variant: "basic" | "custom";
+  size_label?: string | null;
   qty: number;
   total: number;
   image_path: string | null;
@@ -101,7 +102,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
                   <p className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{o.code}</span>
                     <Pill tone={o.status}>{o.status}</Pill>
-                    <Pill tone="neutral">{o.variant}</Pill>
+                    <Pill tone="neutral">{o.variant === "custom" ? "personalization" : o.variant}</Pill>
                   </p>
                   <p className="mt-2 font-semibold">
                     {o.name} <span className="font-normal text-muted">· {o.bsp}</span>
@@ -111,7 +112,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
                     {o.email ? ` · ${o.email}` : ""}
                   </p>
                   <p className="mt-2 text-sm">
-                    {o.qty} × {o.variant} · <strong>₹{o.total}</strong> cash on delivery
+                    {o.qty} × {o.variant === "custom" ? `personalization${o.size_label ? ` ${o.size_label}` : ""}` : o.variant} · <strong>₹{o.total}</strong> cash on delivery
                   </p>
                   {o.order_items.length > 0 && (
                     <ul className="mt-1 list-disc pl-5 text-sm">

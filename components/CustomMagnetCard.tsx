@@ -3,12 +3,12 @@ import { MAX_IMAGE_BYTES } from "@/lib/rules";
 
 const MAX_MB = MAX_IMAGE_BYTES / (1024 * 1024);
 
-const FACTS = ["5×7 inch magnet", `JPG, PNG or WEBP, up to ${MAX_MB} MB`, "Printed exactly as you send it"] as const;
+const FACTS = ["Choose 5×7, 7×5, 5×8, 5×10 or 10×10 inch", "The price follows the size", `JPG, PNG or WEBP, up to ${MAX_MB} MB`, "Printed exactly as you send it"] as const;
 
-/** Featured shop tile for the custom-photo magnet. One purpose, one primary action. */
+/** Featured shop tile for Personalization (your photo, your size). One purpose, one primary action. */
 export function CustomMagnetCard({ price }: { price: number }) {
   return (
-    <li className="col-span-2 flex flex-col gap-6 rounded-[28px] border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:gap-8 sm:p-6">
+    <div className="flex flex-col gap-6 rounded-[28px] border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:gap-8 sm:p-6">
       <div
         role="img"
         aria-label="Placeholder where your photo will appear"
@@ -23,8 +23,8 @@ export function CustomMagnetCard({ price }: { price: number }) {
       </div>
 
       <div className="flex-1">
-        <p className="text-sm font-semibold text-muted">Custom</p>
-        <h3 className="mt-0.5 text-2xl font-bold leading-tight">Your photo, your magnet.</h3>
+        <p className="text-sm font-semibold text-muted">Personalization</p>
+        <h3 className="mt-0.5 text-2xl font-bold leading-tight">Your photo, your size.</h3>
         <p className="mt-2 text-muted">
           Upload any picture and we print it on a magnet for your fridge, locker or desk.
         </p>
@@ -42,11 +42,13 @@ export function CustomMagnetCard({ price }: { price: number }) {
 
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href="/order?variant=custom" className="btn press px-8">
-            Upload your photo
+            Personalize yours
           </Link>
-          <p className="text-xl font-bold">₹{price}</p>
+          <p className="text-xl font-bold">
+            <span className="mr-1.5 text-sm font-medium text-muted">from</span>₹{price}
+          </p>
         </div>
       </div>
-    </li>
+    </div>
   );
 }
