@@ -57,3 +57,18 @@ export async function updateProduct(formData: FormData) {
   refresh();
   return back(formData, `Saved ${parsed.data.name}.`);
 }
+
+export async function deleteAllProducts(formData: FormData) {
+  await requireAdmin();
+  const confirmed = formData.get("confirmed");
+  if (confirmed !== "yes") return back(formData, "Product deletion was not confirmed.");
+
+  const { error } = await supabaseAdmin().from("products").delete().neq("slug", "");
+  if (error) {
+    console.error("deleteAllProducts failed", error);
+    return back(formData, "Couldn't delete the products. Please try again.");
+  }
+
+  refresh();
+  return back(formData, "Deleted all products.");
+}

@@ -5,7 +5,7 @@ import { card, ErrorNote, FlashMessage, PageHeader, Pill } from "@/components/ad
 import { Pagination } from "@/components/Pagination";
 import { paginate, parsePage } from "@/lib/pagination";
 import { requireAdmin, supabaseAdmin } from "@/lib/supabase";
-import { createProduct, updateProduct } from "./actions";
+import { createProduct, deleteAllProducts, updateProduct } from "./actions";
 
 export const metadata: Metadata = { title: "Products: StickNstay admin", robots: { index: false } };
 
@@ -150,6 +150,20 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           <button className="btn press text-sm">Add product</button>
         </form>
       </details>
+
+      {matches.length > 0 && (
+        <details className={`${card} p-4`}>
+          <summary className="cursor-pointer text-sm font-semibold text-red-700">Delete all products</summary>
+          <form action={deleteAllProducts} className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">This permanently removes every product from the shop.</p>
+            <input type="hidden" name="back" value={back} />
+            <input type="hidden" name="confirmed" value="yes" />
+            <button type="submit" className="btn btn-night press text-sm">
+              Confirm delete all
+            </button>
+          </form>
+        </details>
+      )}
 
       <p className="text-sm text-muted">
         {paged.total} product{paged.total === 1 ? "" : "s"}
