@@ -10,7 +10,7 @@ import { getDailyLimit, getPrices } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Shop: StickNstay",
-  description: "Browse ready-made 5×7 inch magnet designs by category, or personalize your own magnet with a photo and a size.",
+  description: "Browse ready-made 10 × 7 cm magnet designs by category, or personalize your own magnet with a photo and a size.",
 };
 
 type Props = { searchParams: Promise<{ category?: string; page?: string; q?: string; sort?: string }> };
@@ -40,7 +40,7 @@ export default async function ShopPage({ searchParams }: Props) {
           title="Pick your magnet."
           stickers={["01-motivation/start-before-ready", "06-gen-z-and-funny/no-thoughts-just-vibes"]}
         >
-          Ready-made 5×7 inch magnets at ₹{prices.basic} each. Up to {limit} per student per day.
+          Ready-made 10 × 7 cm magnets at ₹{prices.basic} each. Up to {limit} per student per day.
         </PageHero>
 
         <section className="mx-auto max-w-5xl px-5 py-16">

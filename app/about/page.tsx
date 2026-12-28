@@ -142,7 +142,7 @@ export default function AboutPage() {
             <p className="text-xl leading-[1.65] sm:text-[22px]">
               Fridge doors, steel lockers, hostel cupboards, magnetic whiteboards: if a magnet sticks, it can hold a
               little piece of your personality. Pick a ready-made design, or print your own photo, quote or inside joke
-              at 5×7 inches.
+              at 10 × 7 cm.
             </p>
           </div>
 
@@ -150,8 +150,8 @@ export default function AboutPage() {
             <div className="absolute left-1/2 top-0 h-[460px] w-[440px] origin-top -translate-x-1/2 scale-[0.78] sm:scale-100">
               <div className="absolute left-2.5 top-[30px] size-[380px] rounded-full bg-accent" />
               <div className="absolute left-[46px] top-[70px] flex h-[236px] w-[330px] -rotate-5 flex-col items-center justify-center gap-1.5 rounded-[18px] border-[3px] border-fg bg-surface shadow-[0_14px_0_rgba(27,27,47,0.14)]">
-                <span className="text-[96px] font-bold leading-none">5×7</span>
-                <span className="text-[26px] font-semibold text-magnet">inches</span>
+                <span className="text-[96px] font-bold leading-none">10×7</span>
+                <span className="text-[26px] font-semibold text-magnet">cm</span>
               </div>
               <Pin className="left-[150px] top-[44px] size-11 shadow-[0_5px_9px_rgba(0,0,0,0.3)]" />
               <div className="absolute left-[230px] top-[300px] max-w-[210px] rotate-6 rounded-[22px] bg-fg px-[26px] py-4 text-[26px] font-bold leading-snug text-accent shadow-[0_6px_0_rgba(0,0,0,0.2)]">

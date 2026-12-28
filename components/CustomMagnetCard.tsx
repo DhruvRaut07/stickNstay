@@ -3,7 +3,7 @@ import { MAX_IMAGE_BYTES } from "@/lib/rules";
 
 const MAX_MB = MAX_IMAGE_BYTES / (1024 * 1024);
 
-const FACTS = ["Choose 5×7, 7×5, 5×8, 5×10 or 10×10 inch", "The price follows the size", `JPG, PNG or WEBP, up to ${MAX_MB} MB`, "Printed exactly as you send it"] as const;
+const FACTS = ["Choose 10×7, 6×8.5, 18×4.5 cm or a film-strip magnet", "The price follows the size", `JPG, PNG or WEBP, up to ${MAX_MB} MB`, "Printed exactly as you send it"] as const;
 
 /** Featured shop tile for Personalization (your photo, your size). One purpose, one primary action. */
 export function CustomMagnetCard({ price }: { price: number }) {

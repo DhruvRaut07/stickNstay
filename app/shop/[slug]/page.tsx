@@ -14,7 +14,7 @@ import { getDailyLimit, getPrices } from "@/lib/settings";
 type Props = { params: Promise<{ slug: string }> };
 
 const DETAILS = [
-  ["Size", "5×7 inches"],
+  ["Size", "10 × 7 cm"],
   ["Type", "Magnet sticker, sticks to fridge, locker, cupboard or whiteboard"],
   ["Payment", "Cash on delivery"],
   ["Delivery", "Hand-delivered on IBS Mumbai campus"],

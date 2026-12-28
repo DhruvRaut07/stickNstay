@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Batch } from "@/components/apple/Batch";
-import { MagnetFace } from "@/components/apple/MagnetFace";
 import { StickerFan } from "@/components/pop/StickerFan";
 import { StickerWall } from "@/components/pop/StickerWall";
 import { FAN } from "@/components/pop/stickers";
@@ -36,6 +35,11 @@ const textLink = "inline-flex min-h-11 items-center gap-1 text-lg font-bold text
 export default async function Home() {
   const [prices, limit] = await Promise.all([getPrices(), getDailyLimit()]);
   const hero = imagesIn("home/hero");
+  // The two big stickers in the closing band. Different designs from the fridge tile above, straight from the catalog.
+  const closeStickers = [
+    { src: "/products/shop/products/desi-hinglish/khush-raho.webp" },
+    { src: "/products/shop/products/vibes-quotes/you-were-born-original.webp" },
+  ];
   const top = Math.max(...Object.values(prices.sizes));
 
   return (
@@ -62,7 +66,7 @@ export default async function Home() {
             </div>
           </div>
           <dl className="relative mx-auto mt-10 grid max-w-2xl grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-white/80 py-4 text-center sm:mt-12">
-            {[[`₹${prices.basic}`, "ready-made"], ["5 × 7 in", "default size"], ["Cash", "on delivery"]].map(([v, l]) => (
+            {[[`₹${prices.basic}`, "ready-made"], ["10 × 7 cm", "default size"], ["Cash", "on delivery"]].map(([v, l]) => (
               <div key={l} className="px-2">
                 <dt className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">{v}</dt>
                 <dd className="text-xs text-muted sm:text-sm">{l}</dd>
@@ -109,7 +113,7 @@ export default async function Home() {
                 </div>
               </div>
               <div data-b className={`${tile} flex flex-col justify-between bg-accent`}>
-                <p className="text-sm font-bold uppercase tracking-[0.14em]">Ready-made · 5 × 7 in</p>
+                <p className="text-sm font-bold uppercase tracking-[0.14em]">Ready-made · 10 × 7 cm</p>
                 <p className="text-[clamp(3.6rem,8vw,5rem)] leading-none font-bold tracking-[-0.03em]">₹{prices.basic}</p>
               </div>
               <Link data-b href="/order?variant=custom" className={`${tile} group flex flex-col justify-between bg-fg text-white`}>
@@ -178,7 +182,7 @@ export default async function Home() {
             <div className="mt-10 grid gap-4 sm:mt-14 sm:gap-5 md:grid-cols-2">
               <div data-b className={`${tile} flex flex-col bg-surface`}>
                 <h3 className="text-3xl font-bold tracking-[-0.02em]">Ready-made</h3>
-                <p className="mt-1 text-lg text-muted">Designs picked by us. 5 × 7 inches.</p>
+                <p className="mt-1 text-lg text-muted">Designs picked by us. 10 × 7 cm.</p>
                 <p className="mt-8 text-[clamp(3.6rem,10vw,5.5rem)] leading-none font-bold tracking-[-0.03em]">₹{prices.basic}</p>
                 <p className="mt-1 text-muted">each</p>
                 <Link href="/shop" className="btn btn-night press mt-8 h-12 w-full sm:w-auto sm:self-start sm:px-8">Shop designs</Link>
@@ -228,8 +232,22 @@ export default async function Home() {
 
         {/* Close */}
         <section className="relative overflow-hidden bg-[linear-gradient(160deg,#4b2fd6,#1a1340_75%)] px-4 py-24 text-center text-white sm:py-36">
-          <div aria-hidden="true" className="absolute -left-6 top-10 hidden w-36 -rotate-12 overflow-hidden rounded-[6px] shadow-2xl md:block lg:left-16 lg:w-44"><div className="aspect-[5/7]"><MagnetFace face="vibes" /></div></div>
-          <div aria-hidden="true" className="absolute -right-6 bottom-10 hidden w-36 rotate-12 overflow-hidden rounded-[6px] shadow-2xl md:block lg:right-16 lg:w-44"><div className="aspect-[5/7]"><MagnetFace face="main" /></div></div>
+          {closeStickers.map((s, n) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={s.src}
+              src={s.src}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              draggable={false}
+              className={
+                n === 0
+                  ? "absolute -left-4 top-8 hidden w-32 -rotate-[9deg] drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] md:block lg:left-16 lg:top-8 lg:w-52"
+                  : "absolute -right-4 bottom-8 hidden w-32 rotate-[8deg] drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] md:block lg:bottom-8 lg:right-16 lg:w-52"
+              }
+            />
+          ))}
           <div className="relative">
           <h2 className={`mx-auto max-w-[14ch] text-[clamp(2.4rem,8vw,5.5rem)] leading-[1.02] ${bigH}`}>Give your corner a glow-up.</h2>
           <div className="mt-9 flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-6">

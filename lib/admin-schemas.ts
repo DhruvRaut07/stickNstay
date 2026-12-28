@@ -66,10 +66,10 @@ const price = (label: string) => wholeNumber(label, 1, 9999);
 export const settingsSchema = z.object({
   daily_limit: wholeNumber("Daily limit", 1, MAX_DAILY_LIMIT),
   price_basic: price("Basic price"),
-  price_custom: price("Personalization 5 × 7 price"),
-  price_custom_5x8: price("Personalization 5 × 8 price"),
-  price_custom_5x10: price("Personalization 5 × 10 price"),
-  price_custom_10x10: price("Personalization 10 × 10 price"),
+  price_custom: price("Personalization 10 × 7 cm price"),
+  "price_custom_6x8.5": price("Personalization 6 × 8.5 cm price"),
+  "price_custom_18x4.5": price("Personalization 18 × 4.5 cm price"),
+  "price_custom_film-strip": price("Personalization film-strip price"),
 });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;

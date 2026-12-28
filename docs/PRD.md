@@ -10,7 +10,7 @@ Fridge magnet with a sticker layer, sold on the IBS Mumbai campus.
 | Basic | Rs 30 | Ready-made design (placeholders for now) |
 | Custom | Rs 40 | Customer uploads own image |
 
-- Size: 5 x 7 inches (both variants).
+- Size: 10 x 7 cm for ready-made designs; Personalization comes in 10x7, 6x8.5, 18x4.5 cm and a film-strip magnet.
 - Payment: Cash on Delivery only. No payment gateway.
 
 ## 2. Who can buy

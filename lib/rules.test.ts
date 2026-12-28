@@ -68,28 +68,20 @@ describe("detectImageType", () => {
   });
 });
 
-describe("orderSchema size and orientation", () => {
+describe("orderSchema size", () => {
   const base = { name: "A B", mobile: "9876543210", bsp: "BSP123", variant: "custom", qty: "1" };
 
-  it("defaults to 5x7 portrait when not given", () => {
-    const r = orderSchema.parse(base);
-    expect(r.size).toBe("5x7");
-    expect(r.orientation).toBe("portrait");
+  it("defaults to 10x7 cm when not given", () => {
+    expect(orderSchema.parse(base).size).toBe("10x7");
   });
 
-  it("accepts every size we sell and both orientations", () => {
-    for (const size of ["5x7", "5x8", "5x10", "10x10"]) {
-      for (const orientation of ["portrait", "landscape"]) {
-        expect(orderSchema.safeParse({ ...base, size, orientation }).success).toBe(true);
-      }
+  it("accepts every size we sell", () => {
+    for (const size of ["10x7", "6x8.5", "18x4.5", "film-strip"]) {
+      expect(orderSchema.safeParse({ ...base, size }).success).toBe(true);
     }
   });
 
-  it.each([["6x6"], ["7x5"], ["5x7;drop"], [""], ["10x12"]])("rejects the size %s", (size) => {
+  it.each([["6x6"], ["7x10"], ["5x7"], ["10x7;drop"], [""], ["10x12"]])("rejects the size %s", (size) => {
     expect(orderSchema.safeParse({ ...base, size }).success).toBe(false);
-  });
-
-  it("rejects an unknown orientation", () => {
-    expect(orderSchema.safeParse({ ...base, orientation: "diagonal" }).success).toBe(false);
   });
 });

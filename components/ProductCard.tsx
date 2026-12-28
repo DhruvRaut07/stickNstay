@@ -49,7 +49,7 @@ export function ProductCard({ product, price, animated = false }: { product: Pro
           </Link>
         </h3>
         <p className="mt-1 text-[15px] text-muted">
-          <span className="font-semibold text-fg">₹{price}</span> · 5×7 inch · <span className="text-[var(--pop-grape)]">COD</span>
+          <span className="font-semibold text-fg">₹{price}</span> · 10 × 7 cm · <span className="text-[var(--pop-grape)]">COD</span>
         </p>
       </div>
       <div className="mt-3">

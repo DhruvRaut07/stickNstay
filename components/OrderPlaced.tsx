@@ -9,7 +9,7 @@ type OrderPlacedProps = { code: string; variant: string; qty: number; total: num
 export function OrderPlaced({ code, variant, qty, total, size, image }: OrderPlacedProps) {
   const rows = [
     ["Item", `${qty} × ${variant === "custom" ? "Personalization" : "ready-made"} magnet`],
-    ["Size", size ?? "5 × 7 in"],
+    ["Size", size ?? "10 × 7 cm"],
     ["Pay on delivery", `₹${total} in cash`],
   ];
 

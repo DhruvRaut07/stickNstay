@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 };
 
 const faqItems = (prices: Prices, limit: number): readonly (readonly [string, string])[] => [
-  ["What exactly is a stickNstay magnet?", "A magnet sticker, 5×7 inches for ready-made designs. Put it on a magnetic surface to add colour, personality or a favourite memory to your space."],
+  ["What exactly is a stickNstay magnet?", "A magnet sticker, 10 × 7 cm for ready-made designs. Put it on a magnetic surface to add colour, personality or a favourite memory to your space."],
   ["Where can I stick it?", "Anywhere magnetic: fridges, steel lockers, hostel cupboards, magnetic whiteboards and metal shelves. It will not stick to wood, glass, plain walls or non-magnetic metals like aluminium. Quick test: if a regular fridge magnet sticks there, ours will too."],
   ["Will it damage my surface?", "There is no glue and nothing to peel, so you can move it or take it off whenever you like."],
-  ["What is the difference between Basic and Personalization?", `Basic (₹${prices.basic}) is a ready-made 5×7 design that we pick for you. Personalization (from ₹${prices.custom}) is printed from your own photo, in the size you choose.`],
-  ["Which sizes can I get with Personalization?", `5×7 in (₹${prices.sizes["5x7"]}), 5×8 in (₹${prices.sizes["5x8"]}), 5×10 in (₹${prices.sizes["5x10"]}) and 10×10 in (₹${prices.sizes["10x10"]}). Each rectangular size also comes in the other orientation, so 7×5 costs the same as 5×7. Open Advanced settings on the order page to switch orientation or see the sizes in centimetres.`],
+  ["What is the difference between Basic and Personalization?", `Basic (₹${prices.basic}) is a ready-made 10 × 7 cm design that we pick for you. Personalization (from ₹${prices.custom}) is printed from your own photo, in the size you choose.`],
+  ["Which sizes can I get with Personalization?", `10 × 7 cm (₹${prices.sizes["10x7"]}), 6 × 8.5 cm (₹${prices.sizes["6x8.5"]}), 18 × 4.5 cm (₹${prices.sizes["18x4.5"]}) and the film-strip magnet (₹${prices.sizes["film-strip"]}). Pick the size on the order page and the price follows.`],
   ["What photo should I upload for Personalization?", "A JPG, PNG or WEBP up to 10 MB. Sharper photos print better, and bigger sizes need a sharper photo. Your photo fills the whole magnet, so the edges may be trimmed to fit the shape you pick."],
   ["How do I pay?", "Cash on delivery only. There is no online payment. You pay when the magnet is in your hands."],
   ["Who can order?", "IBS Mumbai batchmates. We check the BSP number you enter against our list of verified students."],

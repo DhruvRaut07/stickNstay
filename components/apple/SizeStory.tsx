@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DESKTOP, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { dimensions, SIZE_PRESETS, type SizeKey } from "@/lib/sizes";
+import { dimensions, SIZE_PRESETS, sizeLabel, type SizeKey } from "@/lib/sizes";
 import { Art } from "./Art";
 import type { FaceKey } from "./MagnetFace";
 
@@ -12,10 +12,15 @@ const FACE_BY_SIZE: FaceKey[] = ["chai", "main", "vibes", "study"];
 
 type Props = { sizes: Record<SizeKey, number>; image: string | null };
 
-const SCALE = 7.6; // percent of the stage per inch: 10 in fills 76%
+const SCALE = 4.2; // percent of the stage per cm: 18 cm fills about 76%
+
+/** Short tap-target text: "10×7", or "Film" for the film-strip. */
+const chip = (s: (typeof SIZE_PRESETS)[number]) => ("name" in s ? "Film" : s.key.replace("x", "×"));
+
+const presetFor = (k: SizeKey) => SIZE_PRESETS.find((s) => s.key === k) ?? SIZE_PRESETS[0];
 
 function MagnetLayer({ k, image, n }: { k: SizeKey; image: string | null; n: number }) {
-  const { w, h } = dimensions(k, "portrait");
+  const { w, h } = dimensions(k);
   return (
     <div
       data-layer
@@ -28,12 +33,12 @@ function MagnetLayer({ k, image, n }: { k: SizeKey; image: string | null; n: num
       {/* measurement lines, like a spec drawing */}
       <div aria-hidden="true" className="absolute -top-7 inset-x-0 flex items-center gap-2 text-sm font-bold text-fg/70">
         <span className="h-px flex-1 bg-fg/40" />
-        {w} in
+        {"name" in presetFor(k) ? "" : `${w} cm`}
         <span className="h-px flex-1 bg-fg/40" />
       </div>
       <div aria-hidden="true" className="absolute -left-9 inset-y-0 flex flex-col items-center gap-2 text-sm font-bold text-fg/70">
         <span className="w-px flex-1 bg-fg/40" />
-        <span className="[writing-mode:vertical-rl] rotate-180">{h} in</span>
+        <span className="[writing-mode:vertical-rl] rotate-180">{"name" in presetFor(k) ? "" : `${h} cm`}</span>
         <span className="w-px flex-1 bg-fg/40" />
       </div>
     </div>
@@ -85,10 +90,9 @@ export function SizeStory({ sizes, image }: Props) {
             <div className="relative h-[220px]">
               {SIZE_PRESETS.map((s) => (
                 <div key={s.key} data-d-info className="absolute inset-0">
-                  <p className="text-xl font-semibold text-muted">{s.short} × {s.long} inches</p>
+                  <p className="text-xl font-semibold text-muted">{sizeLabel(s.key)}</p>
                   <p className="mt-2 text-[clamp(4rem,8vw,6.5rem)] leading-none font-bold tracking-[-0.03em]"><Price n={sizes[s.key]} /></p>
-                  <p className="mt-4 max-w-[26ch] text-lg text-muted">Also in landscape. Your photo fills the whole magnet.</p>
-                  <div className="mt-5 flex flex-wrap gap-2"><span className="rounded-full bg-accent px-3 py-1 text-sm font-bold">Portrait</span><span className="rounded-full border-2 border-fg px-3 py-1 text-sm font-bold">Landscape</span></div>
+                  <p className="mt-4 max-w-[26ch] text-lg text-muted">Your photo fills the whole magnet.</p>
                 </div>
               ))}
             </div>
@@ -120,7 +124,7 @@ export function SizeStory({ sizes, image }: Props) {
 
           <div className="mt-6 flex items-end justify-between gap-4">
             <div>
-              <p className="text-lg font-semibold text-muted">{p.short} × {p.long} inches</p>
+              <p className="text-lg font-semibold text-muted">{sizeLabel(p.key)}</p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={p.key}
@@ -146,7 +150,7 @@ export function SizeStory({ sizes, image }: Props) {
                 onClick={() => setI(n)}
                 className={`min-h-12 rounded-full border-2 text-sm font-bold transition-colors ${n === i ? "border-fg bg-fg text-white" : "border-line bg-surface"}`}
               >
-                {s.short}×{s.long}
+                {chip(s)}
               </button>
             ))}
           </div>

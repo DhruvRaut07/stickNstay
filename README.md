@@ -2,7 +2,7 @@
 
 Magnet stickers that make any magnetic surface feel like yours: fridge, locker, cupboard, whiteboard.
 A student-run brand at IBS Mumbai. Students log in with their BSP number and college email, pick a
-ready-made 5×7 inch magnet, or personalize one with their own photo in a size they choose (5×7, 7×5, 5×8, 5×10 or 10×10 inch, priced by size), and pay cash on delivery.
+ready-made 10 × 7 cm magnet, or personalize one with their own photo in a size they choose (10×7, 6×8.5, 18×4.5 cm or a film-strip magnet, priced by size), and pay cash on delivery.
 
 **Stack:** Next.js (App Router) · React · TypeScript · Tailwind CSS · Supabase (Postgres + Storage) · Gmail SMTP
 
@@ -56,7 +56,7 @@ Other commands: `npm run build` · `npm test` (unit tests) · `npm run lint`
 | `SESSION_SECRET` | Random 32+ characters; signs login cookies. Changing it logs everyone out |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_NOTIFY_EMAIL` | Sends login codes and order emails |
 
-**Personalization sizes:** after `schema.sql`, `auth.sql` and `shop.sql`, run `supabase/personalization.sql` once in the Supabase SQL editor. It adds the size columns and a price per size (editable in the `settings` table, shown in Admin > Settings). Until it is run, only the original 5×7 portrait size can be ordered.
+**Personalization sizes:** after `schema.sql`, `auth.sql` and `shop.sql`, run `supabase/personalization.sql` once in the Supabase SQL editor. It adds the size columns and a price per size (editable in the `settings` table, shown in Admin > Settings). Then run `supabase/sizes-cm.sql` once to switch the sizes to centimetres (10×7, 6×8.5, 18×4.5 and the film-strip magnet). Until it is run, Personalization orders are refused with a call-us message.
 
 **Daily limit:** each student (BSP number) can order up to 210 magnets a day. Change it any time in **Admin > Settings** (no code change). Run `supabase/limits.sql` once so single orders above 50 magnets, and more than 5 of one design, are accepted; until then those large orders are sent to WhatsApp +91 72087 96136. The WhatsApp number shown to students at the limit is `CONTACT.whatsapp` in `lib/site.ts`.
 

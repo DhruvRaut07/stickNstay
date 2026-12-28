@@ -18,7 +18,7 @@ export type OrderMail = {
   mobile: string;
   email?: string;
   variant: "basic" | "custom";
-  /** Personalization size, e.g. "7 x 5 in". */
+  /** Personalization size, e.g. "10 × 7 cm". */
   size?: string;
   qty: number;
   total: number;
@@ -39,7 +39,7 @@ function adminText(o: OrderMail): string {
     `BSP:     ${o.bsp}`,
     `Mobile:  ${o.mobile}`,
     `Email:   ${o.email ?? "-"}`,
-    `Item:    ${o.qty} x ${o.variant === "custom" ? `Personalization (${o.size ?? "5 x 7 in"})` : "ready-made (5x7 in)"}`,
+    `Item:    ${o.qty} x ${o.variant === "custom" ? `Personalization (${o.size ?? "10 x 7 cm"})` : "ready-made (10 x 7 cm)"}`,
     ...itemLines(o),
     `Total:   Rs ${o.total} (cash on delivery)`,
     `Note:    ${o.note ?? "-"}`,

@@ -12,7 +12,7 @@ web
 IBS Mumbai students (verified batchmates by BSP number and college email), mostly on phones, between classes or in hostel rooms. They want a cheap, personal thing for their fridge, locker, cupboard or whiteboard. (inferred: mobile-first, age 20-25, price-sensitive, share finds with friends.)
 
 ## Product Purpose
-Sell 5×7 inch magnet stickers: ready-made designs (Rs 30) or a custom photo magnet (Rs 40), paid in cash on delivery, hand-delivered on campus. Up to 5 magnets per student per day. Success: a student finds a design they love within a minute and orders it without friction.
+Sell 10 × 7 cm magnet stickers: ready-made designs (Rs 70) or a custom photo magnet (from Rs 50), paid in cash on delivery, hand-delivered on campus. Up to 5 magnets per student per day. Success: a student finds a design they love within a minute and orders it without friction.
 
 ## Positioning
 A student-run campus brand: made by batchmates, verified-students-only, delivered by hand, personal ("make your space look like you"). A national sticker shop cannot truthfully claim campus delivery or batchmate-only access.

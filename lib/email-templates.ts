@@ -149,7 +149,7 @@ ${step(3, "You pay cash", "Pay on delivery. There is no online payment, ever.")}
 
 <h2 style="margin:30px 0 6px;text-align:center;${text(24, C.ink, 700)}">While you wait</h2>
 <p style="margin:0 0 12px;text-align:center;${text(15, C.soft)}">A few more ways to make your space look like you.</p>
-${stickerRow(site, ["snacks-first", "dream-big-start-small", "glow-from-within"])}
+${stickerRow(site, ["chai-pe-charcha", "small-steps-big-dreams", "today-is-a-good-day"])}
 <div style="height:14px;line-height:14px">&nbsp;</div>
 ${button(`${site}/shop`, "Browse more designs")}
 <p style="margin:26px 0 0;text-align:center;${text(14, C.soft)}">Something wrong with your order? Just reply to this email with your code.</p>`;
@@ -188,7 +188,7 @@ export function loginCodeEmail(code: string, site: string): Email {
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 24px"><tr>
 <td align="center" bgcolor="${C.ink}" style="background:${C.ink};border-radius:22px;padding:20px 38px">
 <div style="${text(46, C.sun, 700, "letter-spacing:10px;line-height:1.2")}">${esc(code)}</div></td></tr></table>
-<div align="center">${img(site, "sticker-overthinking-brb.png", 190, "Overthinking, be right back")}</div>
+<div align="center">${img(site, "sticker-keep-moving-forward.png", 190, "Keep moving forward")}</div>
 <p style="margin:14px 0 0;text-align:center;${text(14, C.soft)}">Didn't ask for this? You can ignore it. Nobody can log in without the code.</p>`;
 
   return {
@@ -216,10 +216,10 @@ export function welcomeEmail(name: string, prices: Prices, site: string, limit =
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 ${plan("Basic", prices.basic, "Ready-made designs", C.white)}${plan("Personalization", prices.custom, "Your own photo, from", C.sun)}
 </tr></table>
-<p style="margin:12px 0 26px;text-align:center;${text(14, C.soft)}">5×7 inch magnets · cash on delivery · up to ${limit} per day</p>
+<p style="margin:12px 0 26px;text-align:center;${text(14, C.soft)}">10 × 7 cm magnets · cash on delivery · up to ${limit} per day</p>
 
-${stickerRow(site, ["snacks-first", "dream-big-start-small", "glow-from-within"])}
-${stickerRow(site, ["overthinking-brb", "focus-mode-on", "chai-over-everything"])}
+${stickerRow(site, ["chai-pe-charcha", "small-steps-big-dreams", "today-is-a-good-day"])}
+${stickerRow(site, ["keep-moving-forward", "aim-high", "ye-hamari-pawri-ho-rahi-hai"])}
 ${step(1, "Pick a design", "Browse stickers for study, gym, vibes and more, or upload your own photo.")}
 ${step(2, "Place your order", "No payment online. It takes less than a minute.")}
 ${step(3, "Collect and pay cash", "We'll arrange the handover on campus.")}
@@ -236,7 +236,7 @@ ${button(`${site}/shop`, "Start shopping", "sun")}
       "You're verified as an IBS Mumbai student. Time to make your space look like you.",
       "",
       `Basic: Rs ${prices.basic} (ready-made designs). Personalization: from Rs ${prices.custom} (your own photo, several sizes).`,
-      `5x7 inch magnets, cash on delivery, up to ${limit} per day.`,
+      `10 x 7 cm magnets, cash on delivery, up to ${limit} per day.`,
       "",
       `Start shopping: ${site}/shop`,
       `Personalize one: ${site}/order?variant=custom`,

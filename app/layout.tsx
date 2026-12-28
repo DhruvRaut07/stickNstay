@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "StickNstay: magnet stickers to style your space",
   description:
-    "5×7 inch magnet stickers for your fridge, locker, cupboard or whiteboard. Ready-made, or personalized with your own photo. Made for IBS Mumbai batchmates. Cash on delivery.",
+    "10 × 7 cm magnet stickers for your fridge, locker, cupboard or whiteboard. Ready-made, or personalized with your own photo. Made for IBS Mumbai batchmates. Cash on delivery.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },

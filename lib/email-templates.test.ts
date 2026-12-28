@@ -66,8 +66,8 @@ describe("orderConfirmationEmail", () => {
   });
 
   it("describes a personalization order with its size and without an items list", () => {
-    const custom = orderConfirmationEmail({ code: "SNS-1", name: "A B", variant: "custom", size: "7 × 5 in", qty: 2, total: 140 }, site);
-    expect(custom.html).toContain("Personalization magnet, 7 × 5 in");
+    const custom = orderConfirmationEmail({ code: "SNS-1", name: "A B", variant: "custom", size: "10 × 7 cm", qty: 2, total: 140 }, site);
+    expect(custom.html).toContain("Personalization magnet, 10 × 7 cm");
     expect(custom.html).toContain("print your photo at the size you chose");
   });
 

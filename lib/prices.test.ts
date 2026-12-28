@@ -26,26 +26,26 @@ describe("parsePrices", () => {
   });
 
   describe("personalization sizes", () => {
-    it("uses the 5x7 price as price_custom and scales other sizes by area to the nearest 5", () => {
+    it("uses the 10x7 cm price as price_custom and scales other sizes by area to the nearest 5", () => {
       const p = parsePrices([{ key: "price_custom", value: 60 }]);
-      expect(p.sizes).toEqual({ "5x7": 60, "5x8": 70, "5x10": 85, "10x10": 170 });
+      expect(p.sizes).toEqual({ "10x7": 60, "6x8.5": 45, "18x4.5": 70, "film-strip": 65 });
     });
 
     it("prefers a size's own settings row over the scaled price", () => {
       const p = parsePrices([
         { key: "price_custom", value: 60 },
-        { key: "price_custom_5x10", value: 99 },
+        { key: "price_custom_18x4.5", value: 99 },
       ]);
-      expect(p.sizes["5x10"]).toBe(99);
-      expect(p.sizes["5x8"]).toBe(70);
+      expect(p.sizes["18x4.5"]).toBe(99);
+      expect(p.sizes["6x8.5"]).toBe(45);
     });
 
     it("ignores an invalid size row", () => {
       const p = parsePrices([
         { key: "price_custom", value: 60 },
-        { key: "price_custom_10x10", value: -4 },
+        { key: "price_custom_film-strip", value: -4 },
       ]);
-      expect(p.sizes["10x10"]).toBe(170);
+      expect(p.sizes["film-strip"]).toBe(65);
     });
   });
 });

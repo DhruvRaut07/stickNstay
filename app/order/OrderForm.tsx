@@ -10,7 +10,7 @@ import { useDailyLimit } from "@/components/DailyLimitProvider";
 import { QuantityInput } from "@/components/QuantityInput";
 import { MAX_IMAGE_BYTES, type Prices } from "@/lib/rules";
 import { DEMO_ORDERS } from "@/lib/site";
-import { DEFAULT_SIZE, dimensions, isSquare, SIZE_PRESETS, sizeLabel, type Orientation, type SizeKey, type Unit } from "@/lib/sizes";
+import { cmToInches, DEFAULT_SIZE, dimensions, SIZE_PRESETS, sizeLabel, type SizeKey } from "@/lib/sizes";
 
 type FieldError = { message: string; field?: string; contact?: boolean };
 
@@ -36,14 +36,11 @@ export function OrderForm({
   const [qty, setQty] = useState(1);
   const [image, setImage] = useState<File | null>(null);
   const [size, setSize] = useState<SizeKey>(DEFAULT_SIZE);
-  const [orientation, setOrientation] = useState<Orientation>("portrait");
-  const [unit, setUnit] = useState<Unit>("in");
   const [error, setError] = useState<FieldError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [demoCode, setDemoCode] = useState<string | null>(null);
 
-  const square = isSquare(size);
-  const { w, h } = dimensions(size, square ? "portrait" : orientation);
+  const { w, h } = dimensions(size);
   const unitPrice = prices.sizes[size];
   const total = unitPrice * qty;
   const errorFor = (field: string) => (error?.field === field ? error.message : null);
@@ -68,7 +65,6 @@ export function OrderForm({
     }
     form.set("variant", "custom");
     form.set("size", size);
-    form.set("orientation", square ? "portrait" : orientation);
     form.set("image", image);
 
     setIsSubmitting(true);
@@ -99,7 +95,7 @@ export function OrderForm({
     }
   }
 
-  if (demoCode) return <OrderPlaced code={demoCode} variant="custom" qty={qty} total={total} size={sizeLabel(w, h)} />;
+  if (demoCode) return <OrderPlaced code={demoCode} variant="custom" qty={qty} total={total} size={sizeLabel(size)} />;
 
   return (
     <>
@@ -115,13 +111,12 @@ export function OrderForm({
       </form>
 
     <form onSubmit={handleSubmit} className="mt-6 space-y-6" noValidate>
-      {/* 1. Size, with price. Advanced settings hold orientation and units. */}
+      {/* 1. Size, with price. */}
       <fieldset>
         <legend className="mb-1 text-sm font-medium">Choose a size</legend>
         <p className="mb-3 text-sm text-muted">The price depends on the size. Your photo fills the whole magnet.</p>
         <div className="grid grid-cols-2 gap-3">
           {SIZE_PRESETS.map((p) => {
-            const d = dimensions(p.key, p.short === p.long ? "portrait" : orientation);
             const on = p.key === size;
             return (
               <label
@@ -131,7 +126,7 @@ export function OrderForm({
                 }`}
               >
                 <input type="radio" name="size-choice" value={p.key} checked={on} onChange={() => setSize(p.key)} className="sr-only" />
-                <span className="block font-semibold">{sizeLabel(d.w, d.h, unit)}</span>
+                <span className="block font-semibold">{sizeLabel(p.key)}</span>
                 <span className="text-sm text-muted">₹{prices.sizes[p.key]} each</span>
               </label>
             );
@@ -143,56 +138,10 @@ export function OrderForm({
           </p>
         )}
 
-        <details open className="mt-4 rounded-2xl border border-line bg-surface p-4">
-          <summary className="min-h-11 cursor-pointer text-sm font-semibold">Advanced settings</summary>
-          <div className="mt-3 space-y-4">
-            <div>
-              <p className="mb-2 text-sm font-medium">Orientation</p>
-              <div className="flex gap-2" role="group" aria-label="Orientation">
-                {(["portrait", "landscape"] as const).map((o) => (
-                  <button
-                    key={o}
-                    type="button"
-                    disabled={square}
-                    aria-pressed={!square && orientation === o}
-                    onClick={() => setOrientation(o)}
-                    className={`min-h-11 flex-1 rounded-full border-2 px-4 font-semibold capitalize transition disabled:opacity-40 ${
-                      !square && orientation === o ? "border-fg bg-accent" : "border-line bg-surface"
-                    }`}
-                  >
-                    {o}
-                  </button>
-                ))}
-              </div>
-              {square && <p className="mt-1.5 text-sm text-muted">Square magnets have no orientation.</p>}
-            </div>
-            <div>
-              <p className="mb-2 text-sm font-medium">Show sizes in</p>
-              <div className="flex gap-2" role="group" aria-label="Units">
-                {([["in", "Inches"], ["cm", "Centimetres"]] as const).map(([u, label]) => (
-                  <button
-                    key={u}
-                    type="button"
-                    aria-pressed={unit === u}
-                    onClick={() => setUnit(u)}
-                    className={`min-h-11 flex-1 rounded-full border-2 px-4 font-semibold transition ${
-                      unit === u ? "border-fg bg-accent" : "border-line bg-surface"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <p className="text-sm text-muted">
-              You chose {sizeLabel(w, h, "in")} ({sizeLabel(w, h, "cm")}).
-            </p>
-          </div>
-        </details>
       </fieldset>
 
       {/* 2. Photo, previewed at the chosen size */}
-      <StickerMaker error={errorFor("image")} onFile={setImage} widthIn={w} heightIn={h} />
+      <StickerMaker error={errorFor("image")} onFile={setImage} widthIn={cmToInches(w)} heightIn={cmToInches(h)} />
 
       <Field label="Full name" error={errorFor("name")}>
         <input
@@ -247,7 +196,7 @@ export function OrderForm({
       <div className="flex items-center justify-between border-t border-line pt-6">
         <div>
           <p className="text-sm text-muted">
-            {sizeLabel(w, h)} · ₹{unitPrice} × {qty} · cash on delivery
+            {sizeLabel(size)} · ₹{unitPrice} × {qty} · cash on delivery
           </p>
           <p className="text-3xl font-bold tracking-tight">₹{total}</p>
         </div>

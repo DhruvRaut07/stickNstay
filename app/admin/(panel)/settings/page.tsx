@@ -19,11 +19,11 @@ const LIMIT: Field = {
 };
 
 const PRICES: readonly Field[] = [
-  { key: "price_basic", label: "Basic, ready-made (₹)", hint: "Each 5 × 7 in ready-made magnet.", max: 9999 },
-  { key: "price_custom", label: "Personalization 5 × 7 in (₹)", hint: "The base size. Also 7 × 5.", max: 9999 },
-  { key: "price_custom_5x8", label: "Personalization 5 × 8 in (₹)", hint: "Also 8 × 5. Until you save, it is priced by area from 5 × 7.", max: 9999 },
-  { key: "price_custom_5x10", label: "Personalization 5 × 10 in (₹)", hint: "Also 10 × 5. Until you save, it is priced by area from 5 × 7.", max: 9999 },
-  { key: "price_custom_10x10", label: "Personalization 10 × 10 in (₹)", hint: "Square. Until you save, it is priced by area from 5 × 7.", max: 9999 },
+  { key: "price_basic", label: "Basic, ready-made 10 × 7 cm (₹)", hint: "Each ready-made magnet from the shop.", max: 9999 },
+  { key: "price_custom", label: "Personalization 10 × 7 cm (₹)", hint: "The base size.", max: 9999 },
+  { key: "price_custom_6x8.5", label: "Personalization 6 × 8.5 cm (₹)", hint: "Until you save, it is priced by area from 10 × 7 cm.", max: 9999 },
+  { key: "price_custom_18x4.5", label: "Personalization 18 × 4.5 cm (₹)", hint: "Until you save, it is priced by area from 10 × 7 cm.", max: 9999 },
+  { key: "price_custom_film-strip", label: "Personalization film-strip magnet (₹)", hint: "Until you save, it is priced by area from 10 × 7 cm.", max: 9999 },
 ];
 
 const input = "mt-2 min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-lg font-semibold focus:border-fg";
@@ -34,7 +34,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
   const { data, error } = await supabaseAdmin().from("settings").select("key, value").returns<{ key: string; value: number }[]>();
   if (error) console.error("Admin settings load failed", error);
   const live = new Map((data ?? []).map((r) => [r.key, r.value]));
-  // A size with no row of its own is priced by area from 5 x 7; show that number so the form can be saved as is.
+  // A size with no row of its own is priced by area from 10 x 7 cm; show that number so the form can be saved as is.
   const scaled = parsePrices(data ?? []).sizes;
   const valueOf = (f: Field): number | undefined => {
     const own = live.get(f.key);

@@ -12,7 +12,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 const TEN_MINUTES = 10 * 60_000;
 const ONE_HOUR = 60 * 60_000;
 const MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
-const FIELDS = ["name", "mobile", "email", "variant", "size", "orientation", "qty", "note"] as const;
+const FIELDS = ["name", "mobile", "email", "variant", "size", "qty", "note"] as const;
 
 const fail = (status: number, error: string, field?: string, contact = false) =>
   NextResponse.json({ error, field, contact }, { status });
@@ -105,19 +105,25 @@ export async function POST(req: NextRequest) {
     p_note: order.note ?? null,
     p_image_path: imagePath,
   };
-  // Personalization carries a size. The database charges the price for that size (supabase/personalization.sql).
+  // Personalization carries a size in cm. The database charges the price for that size (supabase/sizes-cm.sql).
   const isPersonal = order.variant === "custom";
-  const { w, h } = dimensions(order.size, order.orientation);
-  let { data, error } = await db.rpc("place_order", { ...args, p_width: isPersonal ? w : null, p_height: isPersonal ? h : null });
+  const { w, h } = dimensions(order.size);
+  const label = sizeLabel(order.size);
+  let { data, error } = await db.rpc("place_order", {
+    ...args,
+    p_size: isPersonal ? order.size : null,
+    p_size_label: isPersonal ? label : null,
+    p_width: isPersonal ? w : null,
+    p_height: isPersonal ? h : null,
+  });
 
-  // The database has not been updated yet. The original 5 x 7 portrait order still works with the old function;
-  // any other size must not be charged the wrong price, so it is refused.
+  // The database has not been updated yet. Ready-made orders still work with the original function;
+  // a Personalization order must not be charged the wrong price, so it is refused.
   if (error && (error.code === "PGRST202" || /could not find the function/i.test(error.message))) {
-    const original = !isPersonal || (order.size === "5x7" && order.orientation === "portrait");
-    if (!original) {
-      console.error("Personalization sizes need supabase/personalization.sql to be run in Supabase.");
+    if (isPersonal) {
+      console.error("Personalization sizes need supabase/sizes-cm.sql to be run in Supabase.");
       if (imagePath) await db.storage.from("uploads").remove([imagePath]);
-      return fail(503, "Other sizes aren't switched on yet. Please choose 5 × 7 in (portrait) or contact us.", "size");
+      return fail(503, `Personalization orders are being updated. Please call or WhatsApp us on ${PHONE.display}.`, "size", true);
     }
     ({ data, error } = await db.rpc("place_order", args));
   }
@@ -160,7 +166,7 @@ export async function POST(req: NextRequest) {
       // Every buyer gets the confirmation: the form email if they gave one, else their college email.
       email: order.email ?? (await getCollegeEmail(order.bsp)),
       variant: order.variant,
-      size: isPersonal ? sizeLabel(w, h) : undefined,
+      size: isPersonal ? label : undefined,
       qty: order.qty,
       total: result.o_total,
       note: order.note,

@@ -1,21 +1,23 @@
-/** Real designs from public/stickers used on the home page. */
+const P = "/products/shop/products";
+
+/** Real designs from public/products/shop/products used on the home page. */
 export const FAN = [
-  { src: "/stickers/01-motivation/keep-going.webp", alt: "Keep going sticker" },
-  { src: "/stickers/06-gen-z-and-funny/no-thoughts-just-vibes.webp", alt: "No thoughts, just vibes sticker" },
-  { src: "/stickers/07-desi-hinglish/chai-over-everything.webp", alt: "Chai over everything sticker" },
-  { src: "/stickers/04-study-mode/focus-mode-on.webp", alt: "Focus mode on sticker" },
-  { src: "/stickers/07-desi-hinglish/hostel-mode-on.webp", alt: "Hostel mode on sticker" },
+  { src: `${P}/vibes-quotes/keep-moving-forward.webp`, alt: "Keep moving forward sticker" },
+  { src: `${P}/vibes-quotes/small-steps-big-dreams.webp`, alt: "Small steps big dreams sticker" },
+  { src: `${P}/desi-hinglish/chai-pe-charcha.webp`, alt: "Chai pe charcha sticker" },
+  { src: `${P}/vibes-quotes/aim-high.webp`, alt: "Aim high sticker" },
+  { src: `${P}/desi-hinglish/ye-hamari-pawri-ho-rahi-hai.webp`, alt: "Ye hamari pawri ho rahi hai sticker" },
 ] as const;
 
 export const WALL = [
-  "/stickers/05-self-love-and-good-vibes/soft-life-era.webp",
-  "/stickers/02-gym-and-grit/no-days-off.webp",
-  "/stickers/03-champion-mindset/play-to-win.webp",
-  "/stickers/06-gen-z-and-funny/snacks-first.webp",
-  "/stickers/07-desi-hinglish/maggi-at-midnight.webp",
-  "/stickers/04-study-mode/coffee-notes-repeat.webp",
-  "/stickers/01-motivation/you-got-this.webp",
-  "/stickers/06-gen-z-and-funny/touch-grass.webp",
-  "/stickers/07-desi-hinglish/sab-badhiya.webp",
-  "/stickers/05-self-love-and-good-vibes/choose-joy.webp",
+  `${P}/vibes-quotes/today-is-a-good-day.webp`,
+  `${P}/desi-hinglish/apna-time-aayega.webp`,
+  `${P}/cities-india/mumbai.webp`,
+  `${P}/desi-hinglish/gupchup-street-food.webp`,
+  `${P}/desi-hinglish/khush-raho.webp`,
+  `${P}/vibes-quotes/good-things-take-time.webp`,
+  `${P}/vibes-quotes/do-it-your-way.webp`,
+  `${P}/cities-india/delhi.webp`,
+  `${P}/desi-hinglish/iconic-by-mistake.webp`,
+  `${P}/vibes-quotes/you-were-born-original.webp`,
 ] as const;

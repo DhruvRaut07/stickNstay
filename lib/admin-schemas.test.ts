@@ -101,9 +101,9 @@ describe("settingsSchema", () => {
     daily_limit: "210",
     price_basic: "50",
     price_custom: "60",
-    price_custom_5x8: "70",
-    price_custom_5x10: "85",
-    price_custom_10x10: "170",
+    "price_custom_6x8.5": "55",
+    "price_custom_18x4.5": "50",
+    "price_custom_film-strip": "80",
   };
 
   it("reads a full form into numbers", () => {
@@ -111,9 +111,9 @@ describe("settingsSchema", () => {
       daily_limit: 210,
       price_basic: 50,
       price_custom: 60,
-      price_custom_5x8: 70,
-      price_custom_5x10: 85,
-      price_custom_10x10: 170,
+      "price_custom_6x8.5": 55,
+      "price_custom_18x4.5": 50,
+      "price_custom_film-strip": 80,
     });
   });
 
@@ -125,7 +125,7 @@ describe("settingsSchema", () => {
     ["daily_limit", ""],
     ["price_basic", "0"],
     ["price_custom", "10000"],
-    ["price_custom_10x10", "-5"],
+    ["price_custom_film-strip", "-5"],
   ])("rejects %s = %j", (key, value) => {
     expect(settingsSchema.safeParse({ ...ok, [key]: value }).success).toBe(false);
   });

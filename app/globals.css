@@ -243,6 +243,15 @@ h3 {
   gap: clamp(20px, 4vw, 36px);
   overflow: hidden;
   transition: opacity 0.55s ease, transform 0.55s ease, visibility 0s 0.55s;
+  /* Failsafe: if the page's JavaScript never runs (build error, blocked script), the splash still leaves. */
+  animation: sns-failsafe 0.01s 8s forwards;
+}
+@keyframes sns-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 #sns-splash.sns-done {
   opacity: 0;
